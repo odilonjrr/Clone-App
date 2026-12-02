@@ -18,4 +18,5 @@ export function proxy(request: NextRequest) {
   });
 }
 
-export const config = { matcher: "/((?!_next/static|_next/image|favicon.ico).*)" };
+// Ícones e manifesto ficam públicos: o navegador os busca sem enviar a senha.
+export const config = { matcher: "/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|manifest.webmanifest).*)" };

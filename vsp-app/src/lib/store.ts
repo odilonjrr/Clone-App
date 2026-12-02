@@ -32,6 +32,8 @@ export function emptyData(): AppData {
     metrics: [],
     stepsDone: {},
     journal: [],
+    rodizios: [],
+    auditoria: { data: null, saude: null, fonte: "manual", marcados: {} },
   };
 }
 
@@ -57,6 +59,7 @@ function migrate(d: Partial<AppData>): AppData {
     ...d,
     business: { ...e.business, ...d.business },
     profile: { ...e.profile, ...d.profile },
+    auditoria: { ...e.auditoria, ...d.auditoria },
     triad: { ...e.triad, ...d.triad, destinos: { ...e.triad.destinos, ...d.triad?.destinos }, mensagens: { ...e.triad.mensagens, ...d.triad?.mensagens } },
     version: 1,
   };

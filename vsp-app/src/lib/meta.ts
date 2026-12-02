@@ -4,6 +4,8 @@ import "server-only";
 // IMPORTANTE: a Meta muda campos com frequência. Se uma chamada falhar, a mensagem de
 // erro da Meta é mostrada no app e o modo manual (checklist) continua disponível.
 
+import { findTriad, type AuditSnapshot } from "./audit";
+
 const VERSION = process.env.META_API_VERSION || "v24.0";
 const BASE = `https://graph.facebook.com/${VERSION}`;
 
@@ -186,16 +188,15 @@ function targeting(input: TriadInput) {
 
 export type TriadResult = { etapa: Stage; campaignId?: string; adsetId?: string; adId?: string; erro?: string }[];
 
-export async function createTriad(env: MetaEnv, input: TriadInput): Promise<TriadResult> {
+function requireIds(env: MetaEnv) {
   if (!env.adAccount || !env.pageId || !env.igUserId) {
     throw new MetaError("Defina META_AD_ACCOUNT_ID, META_PAGE_ID e META_IG_USER_ID antes de criar campanhas.");
   }
-  if (input.zipKeys.length === 0) throw new MetaError("Nenhum CEP válido encontrado na Meta para essa região.");
-  const act = `act_${env.adAccount}`;
-  const start = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+}
 
-  // Criativo único reaproveitado nas 3 campanhas (mesmo post = comentários e curtidas concentrados).
-  const creative = await call<{ id: string }>("POST", `${act}/adcreatives`, env, {
+/** Criativo único reaproveitado nas 3 campanhas (mesmo post = comentários e curtidas concentrados). */
+async function createCreative(env: MetaEnv, input: Pick<TriadInput, "seedTitulo" | "igMediaId" | "destinos">) {
+  return call<{ id: string }>("POST", `act_${env.adAccount}/adcreatives`, env, {
     name: `Semente · ${input.seedTitulo}`,
     object_id: env.pageId,
     instagram_user_id: env.igUserId,
@@ -203,6 +204,47 @@ export async function createTriad(env: MetaEnv, input: TriadInput): Promise<Tria
     call_to_action: ctaFor(input.destinos),
     contextual_multi_ads: { enroll_status: "OPT_OUT" },
   });
+}
+
+/** Cria um conjunto + anúncio dentro de uma campanha existente. Sem end_time: contínuo. */
+async function createAdsetAndAd(env: MetaEnv, etapa: Stage, campaignId: string, creativeId: string, input: TriadInput, adsetName: string, status: "ACTIVE" | "PAUSED") {
+  const act = `act_${env.adAccount}`;
+  const goal: Params =
+    etapa === "reconhecimento"
+      ? {
+          optimization_goal: "REACH",
+          billing_event: "IMPRESSIONS",
+          frequency_control_specs: [{ event: "IMPRESSIONS", interval_days: 7, max_frequency: 3 }],
+          promoted_object: { page_id: env.pageId },
+        }
+      : {
+          optimization_goal: "CONVERSATIONS",
+          billing_event: "IMPRESSIONS",
+          destination_type: destinationType(input.destinos),
+          promoted_object: { page_id: env.pageId },
+        };
+  const as = await call<{ id: string }>("POST", `${act}/adsets`, env, {
+    name: adsetName,
+    campaign_id: campaignId,
+    status,
+    start_time: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    targeting: targeting(input),
+    ...goal,
+  });
+  const ad = await call<{ id: string }>("POST", `${act}/ads`, env, {
+    name: `${input.seedTitulo} · ${etapa}`, // "Oferta · etapa": o app agrupa por oferta no rodízio
+    adset_id: as.id,
+    creative: { creative_id: creativeId },
+    status,
+  });
+  return { adsetId: as.id, adId: ad.id };
+}
+
+export async function createTriad(env: MetaEnv, input: TriadInput): Promise<TriadResult> {
+  requireIds(env);
+  if (input.zipKeys.length === 0) throw new MetaError("Nenhum CEP válido encontrado na Meta para essa região.");
+  const act = `act_${env.adAccount}`;
+  const creative = await createCreative(env, input);
 
   const results: TriadResult = [];
   for (const etapa of ["reconhecimento", "engajamento", "vendas"] as Stage[]) {
@@ -218,44 +260,87 @@ export async function createTriad(env: MetaEnv, input: TriadInput): Promise<Tria
         bid_strategy: "LOWEST_COST_WITHOUT_CAP",
       });
       r.campaignId = camp.id;
-
-      const adset: Params =
-        etapa === "reconhecimento"
-          ? {
-              optimization_goal: "REACH",
-              billing_event: "IMPRESSIONS",
-              frequency_control_specs: [{ event: "IMPRESSIONS", interval_days: 7, max_frequency: 3 }],
-              promoted_object: { page_id: env.pageId },
-            }
-          : {
-              optimization_goal: "CONVERSATIONS",
-              billing_event: "IMPRESSIONS",
-              destination_type: destinationType(input.destinos),
-              promoted_object: { page_id: env.pageId },
-            };
-
-      const as = await call<{ id: string }>("POST", `${act}/adsets`, env, {
-        name: `${input.regionNome} · ${etapa}`,
-        campaign_id: camp.id,
-        status: "PAUSED",
-        start_time: start, // sem end_time: campanha contínua
-        targeting: targeting(input),
-        ...adset,
-      });
-      r.adsetId = as.id;
-
-      const ad = await call<{ id: string }>("POST", `${act}/ads`, env, {
-        name: `${input.seedTitulo} · ${etapa}`,
-        adset_id: as.id,
-        creative: { creative_id: creative.id },
-        status: "PAUSED",
-      });
-      r.adId = ad.id;
+      Object.assign(r, await createAdsetAndAd(env, etapa, camp.id, creative.id, input, `${input.regionNome} · ${etapa}`, "PAUSED"));
     } catch (e) {
       r.erro = e instanceof Error ? e.message : String(e);
     }
   }
   return results;
+}
+
+/** Rodízio: coloca uma oferta nova nas 3 campanhas que já existem, cada uma num CONJUNTO NOVO,
+ *  sem mexer no que já está rodando. Não cria campanha nova. */
+export async function addOfferToTriad(env: MetaEnv, input: TriadInput & { ativar: boolean }): Promise<TriadResult> {
+  requireIds(env);
+  if (input.zipKeys.length === 0) throw new MetaError("Nenhum CEP válido encontrado na Meta para essa região.");
+  const snap = await auditSnapshot(env);
+  const triade = findTriad(snap.campaigns);
+  if (!triade.reconhecimento && !triade.engajamento && !triade.vendas) {
+    throw new MetaError("Não encontrei as 3 campanhas do método nesta conta. Crie a estrutura primeiro.");
+  }
+  const creative = await createCreative(env, input);
+  const data = new Date().toISOString().slice(0, 10);
+  const status = input.ativar ? "ACTIVE" : "PAUSED";
+  const results: TriadResult = [];
+  for (const etapa of ["reconhecimento", "engajamento", "vendas"] as Stage[]) {
+    const c = triade[etapa];
+    const r: TriadResult[number] = { etapa, campaignId: c?.id };
+    results.push(r);
+    if (!c) {
+      r.erro = `Campanha ${STAGES[etapa].nome} não encontrada.`;
+      continue;
+    }
+    try {
+      Object.assign(r, await createAdsetAndAd(env, etapa, c.id, creative.id, input, `${input.seedTitulo} · ${etapa} · ${data}`, status));
+    } catch (e) {
+      r.erro = e instanceof Error ? e.message : String(e);
+    }
+  }
+  return results;
+}
+
+// ---------- Auditoria ----------
+
+const num = (v: unknown) => (v === undefined || v === null || v === "" ? null : Number(v));
+
+export async function auditSnapshot(env: MetaEnv): Promise<AuditSnapshot> {
+  if (!env.adAccount) throw new MetaError("Defina META_AD_ACCOUNT_ID.");
+  const act = `act_${env.adAccount}`;
+  const [c, s, a] = await Promise.all([
+    call<{ data: Record<string, unknown>[] }>("GET", `${act}/campaigns`, env, { fields: "id,name,objective,effective_status,daily_budget,lifetime_budget,stop_time", limit: 200 }),
+    call<{ data: Record<string, unknown>[] }>("GET", `${act}/adsets`, env, { fields: "id,name,campaign_id,effective_status,optimization_goal,destination_type,frequency_control_specs,targeting,end_time", limit: 500 }),
+    call<{ data: Record<string, unknown>[] }>("GET", `${act}/ads`, env, { fields: "id,campaign_id,adset_id,effective_status", limit: 500 }),
+  ]);
+  return {
+    campaigns: c.data.map((x) => ({
+      id: String(x.id),
+      name: String(x.name ?? ""),
+      objective: String(x.objective ?? ""),
+      status: String(x.effective_status ?? ""),
+      dailyBudget: num(x.daily_budget) === null ? null : num(x.daily_budget)! / 100,
+      lifetimeBudget: num(x.lifetime_budget) ? num(x.lifetime_budget)! / 100 : null,
+      stopTime: (x.stop_time as string) || null,
+    })),
+    adsets: s.data.map((x) => {
+      const t = (x.targeting ?? {}) as { geo_locations?: Record<string, unknown[] | undefined>; publisher_platforms?: string[] };
+      const geo = t.geo_locations ?? {};
+      const fc = ((x.frequency_control_specs as { interval_days: number; max_frequency: number }[] | undefined) ?? [])[0];
+      return {
+        id: String(x.id),
+        campaignId: String(x.campaign_id),
+        name: String(x.name ?? ""),
+        status: String(x.effective_status ?? ""),
+        optimizationGoal: String(x.optimization_goal ?? ""),
+        destinationType: (x.destination_type as string) || null,
+        frequency: fc ? { max: Number(fc.max_frequency), days: Number(fc.interval_days) } : null,
+        hasZips: (geo.zips?.length ?? 0) > 0,
+        hasCityOrRadius: (geo.cities?.length ?? 0) > 0 || (geo.custom_locations?.length ?? 0) > 0,
+        platforms: t.publisher_platforms ?? null,
+        endTime: (x.end_time as string) || null,
+      };
+    }),
+    ads: a.data.map((x) => ({ id: String(x.id), campaignId: String(x.campaign_id), adsetId: String(x.adset_id), status: String(x.effective_status ?? "") })),
+  };
 }
 
 // ---------- Métricas e status ----------

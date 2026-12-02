@@ -12,16 +12,18 @@ no Meta Ads — com análise de CTR e troca de sementes.
 
 | Tela | O que tem |
 | --- | --- |
-| Painel | Progresso nas 8 etapas, próximo passo, metas da semana, alertas |
-| O método | Resumo de bolso: repetição, percepção + frequência, jornada, tríade, regras de análise, FAQ |
-| Perfil | Check-up do Instagram com nota; rascunho de @, nome e bio; sugestões com IA |
+| Painel | Nível e pontos, TPS da semana (“temperatura”), saúde do tráfego, missões, progresso nas 8 etapas, alertas |
+| O método | Resumo de bolso: Teoria dos Degraus (Conhecer → Confiar → Comprar), TPS e rodízio, repetição, jornada, regras de análise, FAQ |
+| Perfil | Diagnóstico do Instagram com nota de 0 a 10 (13 pontos) e o que arrumar primeiro; rascunho de @, nome e bio; sugestões com IA |
 | Concorrentes | Ficha por concorrente, link direto para a Biblioteca de Anúncios, situação e oportunidade |
 | Ofertas-semente | Cadastro com checklist dos 7 erros + requisitos; ideias com IA; vira post com 1 clique |
 | Posts e calendário | Calendário semanal; editor de carrossel/reels com IA; slides 1080×1350 exportados em PNG; publicação no Instagram via API |
 | Stories | Roteiro de 5 dias com IA, banco de ideias, envio para o calendário |
 | Regiões (CEPs) | Cola o texto de sites de CEP e o app limpa para 5 dígitos; verificação na Meta |
-| Campanhas | Tríade: orçamentos (mín. R$ 6/dia cada), região, semente, mensagens do configurador de conversa (IA), **criação via API** (tudo pausado) ou **passo a passo manual** com checklist |
-| Análise | Métricas de 7 dias (API ou digitadas), CTR, custo por conversa, veredito (aguardar/manter/trocar), pausar/ativar anúncio |
+| Campanhas | Tríade (um degrau por campanha): orçamentos (mín. R$ 6/dia cada), região, semente, mensagens do configurador de conversa (IA), **criação via API** (tudo pausado) ou **passo a passo manual** com checklist |
+| Campanhas · Rodízio | Oferta nova entra **num conjunto novo** dentro das 3 campanhas existentes (via API ou checklist) — nunca uma 4ª campanha |
+| Análise e rodízio | Métricas de 7 dias (API ou digitadas), **TPS** por anúncio e por oferta, CTR, custo por conversa, **rodízio semanal** (fica / sai / aguarda) com “Aprovar rodízio” |
+| Saúde do tráfego | Auditoria da conta em 12 itens do método (automática pela API ou checklist manual), com % de saúde |
 | Configurações | Dados do negócio, status das conexões, backup/restauração em JSON |
 
 Sem nenhuma chave configurada o app funciona inteiro em **modo manual**. As chaves só ligam a IA e a Meta.
@@ -74,6 +76,14 @@ sugestões de perfil e as mensagens automáticas do anúncio — sempre seguindo
 - **Lê métricas** (últimos 7 dias por anúncio: impressões, cliques, CTR, gasto, conversas iniciadas) e **pausa/ativa** anúncios.
 - **Publica** imagem ou carrossel no Instagram a partir de URLs públicas das imagens.
 
+### TPS e rodízio
+
+TPS = conversas iniciadas ÷ pessoas alcançadas × 100. O app soma a mesma oferta nas 3 campanhas
+(pelo nome do anúncio, no formato `Oferta · etapa`) e, depois de 7 dias, classifica: **Bom ≥ 1,00**,
+**Aceitável ≥ 0,50**, abaixo disso **Trocar**. Essas faixas são uma referência inicial, não vêm do
+playbook — ajuste `tpsBom` e `tpsAceitavel` em `src/lib/method.ts` com os seus números.
+Somar o alcance das 3 campanhas conta a mesma pessoa mais de uma vez; é uma aproximação.
+
 ### Limitações conhecidas
 
 - A Meta muda nomes de campos com frequência. A criação via API **não foi testada contra uma conta real**
@@ -82,6 +92,9 @@ sugestões de perfil e as mensagens automáticas do anúncio — sempre seguindo
 - O configurador de conversa (mensagens automáticas) e o “permitir 5% em posicionamentos excluídos” são feitos no Gerenciador.
 - O Instagram só publica imagens que estejam em URL pública https; reels/vídeo: publique pelo app do Instagram.
 - O Instagram não aceita agendamento pela API: o calendário organiza, e você publica no dia.
+- Região: você cola os CEPs (o app não escolhe CEPs pelo mapa da cidade).
+- Missões e pontos são só seus, no seu navegador; não há ranking entre negócios.
+- No iPhone, para usar como app: abra no Safari → Compartilhar → “Adicionar à Tela de Início”.
 
 ## Desenvolvimento
 

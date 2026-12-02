@@ -1,11 +1,19 @@
 "use client";
 import { useState } from "react";
-import { Plus, RefreshCw, Trash2, Pause, Play } from "lucide-react";
+import Link from "next/link";
+import { Plus, RefreshCw, Trash2, Pause, Play, Repeat } from "lucide-react";
 import { nowIso, uid, update, useData } from "@/lib/store";
 import { RULES } from "@/lib/method";
-import { costPerConversation, fmtBRL, fmtPct, judgeAd, operationAlerts } from "@/lib/analysis";
+import { costPerConversation, fmtBRL, fmtPct, judgeAd, operationAlerts, tps, tpsNivel, weeklyRotation, type TpsNivel } from "@/lib/analysis";
 import type { AdMetric } from "@/lib/types";
 import { Badge, Button, Card, Empty, Input, Notice, PageHeader, Select, useStatus } from "@/components/ui";
+
+const NIVEL: Record<TpsNivel, { label: string; tone: "ok" | "warn" | "err" }> = {
+  bom: { label: "Bom", tone: "ok" },
+  aceitavel: { label: "Aceitável", tone: "warn" },
+  trocar: { label: "Trocar", tone: "err" },
+};
+const fmtTps = (v: number | null) => (v === null ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 const VERDICT = {
   aguardar: { label: "Aguardar", tone: "neutral" },
@@ -21,6 +29,38 @@ export default function Analise() {
   const [busy, setBusy] = useState<string | null>(null);
   const now = new Date();
   const alerts = operationAlerts({ metrics: d.metrics, seeds: d.seeds, posts: d.posts, now });
+  const rot = weeklyRotation(d.metrics, now);
+  const [rotBusy, setRotBusy] = useState(false);
+
+  const aprovarRodizio = async () => {
+    if (rot.saem.length === 0) return;
+    if (rot.precisaNovaAntes) return alert("Todas as ofertas avaliadas estão fracas. Coloque a oferta nova no ar ANTES de desligar as antigas — nunca fique sem anúncio rodando.");
+    const ads = rot.saem.flatMap((o) => o.ads);
+    if (!confirm(`Pausar ${ads.length} anúncio(s) de: ${rot.saem.map((o) => o.oferta).join(", ")}?`)) return;
+    setRotBusy(true);
+    const falhas: string[] = [];
+    for (const m of ads) {
+      if (m.fonte === "api" && m.adId) {
+        try {
+          const r = await fetch("/api/meta/ad-status", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: m.adId, status: "PAUSED" }) });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error);
+        } catch (e) {
+          falhas.push(`${m.nome}: ${e instanceof Error ? e.message : String(e)}`);
+          continue;
+        }
+      }
+      setM(m.id, { status: "PAUSED" });
+    }
+    const sairam = rot.saem.map((o) => o.oferta);
+    update((x) => ({
+      ...x,
+      rodizios: [{ id: uid(), data: nowIso(), sairam, tpsSemana: rot.tpsSemana }, ...x.rodizios],
+      seeds: x.seeds.map((s) => (sairam.includes(s.titulo.trim()) ? { ...s, status: "substituida" } : s)),
+    }));
+    setRotBusy(false);
+    if (falhas.length) alert(`Alguns anúncios não foram pausados na Meta:\n${falhas.join("\n")}`);
+  };
 
   const setM = (id: string, patch: Partial<AdMetric>) =>
     update((x) => ({
@@ -89,13 +129,48 @@ export default function Analise() {
 
   return (
     <>
-      <PageHeader title="Plano 5 · Análise do tráfego" desc={`O número mais importante é o CTR. Abaixo de ${RULES.ctrMinimo}% em ${RULES.diasParaAvaliar} dias, a semente precisa ser trocada. Mantenha ${RULES.sementesAtivasMin}–${RULES.sementesAtivasMax} ativas por campanha.`}>
+      <PageHeader title="Plano 5 · Análise do tráfego" desc={`Dois números: TPS (de cada 100 pessoas alcançadas, quantas chamaram) decide o rodízio semanal da oferta; CTR abaixo de ${RULES.ctrMinimo}% em ${RULES.diasParaAvaliar} dias mostra anúncio fraco. Mantenha ${RULES.sementesAtivasMin}–${RULES.sementesAtivasMax} ofertas ativas por campanha.`}>
         {status?.meta.ok && <Button variant="primary" disabled={sync.loading} onClick={sincronizar}><RefreshCw size={15} className={sync.loading ? "animate-spin" : ""} /> Atualizar da Meta</Button>}
         <Button onClick={add}><Plus size={15} /> Anúncio manual</Button>
       </PageHeader>
       {sync.msg && <div className="mb-3"><Notice tone={sync.tone}>{sync.msg}</Notice></div>}
-      {!status?.meta.ok && <div className="mb-3"><Notice>Sem a Meta conectada, copie do Gerenciador (coluna “Últimos 7 dias”) impressões, cliques no link, valor gasto e conversas iniciadas. O CTR é calculado automaticamente.</Notice></div>}
+      {!status?.meta.ok && <div className="mb-3"><Notice>Sem a Meta conectada, copie do Gerenciador (período “Últimos 7 dias”) impressões, alcance, cliques no link, valor gasto e conversas iniciadas. CTR e TPS são calculados automaticamente. Para o rodízio agrupar a mesma oferta das 3 campanhas, nomeie como “Oferta · etapa”.</Notice></div>}
       {alerts.length > 0 && <div className="mb-4 space-y-2">{alerts.map((a, i) => <Notice key={i} tone={a.nivel === "erro" ? "err" : a.nivel === "aviso" ? "warn" : "info"}>{a.texto}</Notice>)}</div>}
+
+      {rot.ofertas.length > 0 && (
+        <Card className="mb-4" title={<span className="flex items-center gap-2"><Repeat size={16} /> Rodízio da semana</span>} actions={<span className="text-sm">TPS da semana: <b>{fmtTps(rot.tpsSemana)}</b>{rot.tpsSemana !== null && <> <Badge tone={NIVEL[tpsNivel(rot.tpsSemana)].tone}>{NIVEL[tpsNivel(rot.tpsSemana)].label}</Badge></>}</span>}>
+          <p className="mb-3 text-sm text-muted">Cada oferta somada nas 3 campanhas. Depois de {RULES.rodizioDias} dias: a boa continua, a fraca sai e uma nova entra num conjunto novo.</p>
+          <ul className="divide-y divide-line text-sm">
+            {rot.ofertas.map((o) => {
+              const aguardando = rot.aguardam.includes(o);
+              return (
+                <li key={o.oferta} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="min-w-0">
+                    <span className="font-medium">{o.oferta}</span>
+                    <span className="block text-xs text-muted">{o.ads.length} anúncio(s) · {o.conversas} conversas · {o.alcance.toLocaleString("pt-BR")} alcançados{o.dias !== null ? ` · ${o.dias} dia(s)` : ""}</span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <b>{fmtTps(o.tps)}</b>
+                    {aguardando ? <Badge tone="neutral">Aguardar</Badge> : o.nivel && <Badge tone={NIVEL[o.nivel].tone}>{NIVEL[o.nivel].label}</Badge>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <span><b>{rot.ficam.length + rot.aguardam.length}</b> continuam · <b>{rot.saem.length}</b> sai(em)</span>
+            {rot.saem.length > 0 && (
+              <>
+                <Link href="/campanhas#nova-oferta" className="font-medium text-brand underline">1. Colocar oferta nova</Link>
+                <Button variant="primary" size="sm" disabled={rotBusy} onClick={aprovarRodizio}>2. Aprovar rodízio (pausar as fracas)</Button>
+              </>
+            )}
+          </div>
+          {rot.precisaNovaAntes && <div className="mt-3"><Notice tone="warn">Todas as ofertas avaliadas estão fracas. Coloque a nova no ar antes de desligar as antigas.</Notice></div>}
+          {d.rodizios[0] && <p className="mt-3 text-xs text-muted">Último rodízio: {new Date(d.rodizios[0].data).toLocaleDateString("pt-BR")} · saiu: {d.rodizios[0].sairam.join(", ") || "—"}</p>}
+          <p className="mt-2 text-xs text-muted">TPS = conversas ÷ alcance × 100. Faixas usadas: Bom ≥ {fmtTps(RULES.tpsBom)}, Aceitável ≥ {fmtTps(RULES.tpsAceitavel)}, abaixo disso Trocar — referência inicial, ajuste em <code>src/lib/method.ts</code>.</p>
+        </Card>
+      )}
 
       {d.metrics.length === 0 ? <Empty>Nenhum anúncio para analisar ainda.</Empty> : (
         camps.map((camp) => {
@@ -106,10 +181,10 @@ export default function Analise() {
             <Card key={camp} className="mb-4" title={<span>{camp || "(sem campanha)"} <Badge tone={ativos >= RULES.sementesAtivasMin && ativos <= RULES.sementesAtivasMax ? "ok" : "warn"}>{ativos} ativa(s)</Badge></span>}>
               {melhor && <p className="mb-2 text-sm text-muted">Campeã atual por custo/conversa: <b>{melhor.nome}</b> ({fmtBRL(costPerConversation(melhor)!)})</p>}
               <div className="-mx-4 overflow-x-auto px-4">
-                <table className="w-full min-w-[860px] text-sm">
+                <table className="w-full min-w-[980px] text-sm">
                   <thead className="text-left text-xs text-muted">
                     <tr>
-                      <th className="py-2 pr-2">Anúncio / semente</th><th className="pr-2">No ar desde</th><th className="pr-2">Impr.</th><th className="pr-2">Cliques</th><th className="pr-2">CTR</th><th className="pr-2">Gasto</th><th className="pr-2">Conversas</th><th className="pr-2">R$/conversa</th><th className="pr-2">Veredito</th><th></th>
+                      <th className="py-2 pr-2">Anúncio / semente</th><th className="pr-2">No ar desde</th><th className="pr-2">Impr.</th><th className="pr-2">Cliques</th><th className="pr-2">Alcance</th><th className="pr-2">CTR</th><th className="pr-2">TPS</th><th className="pr-2">Gasto</th><th className="pr-2">Conversas</th><th className="pr-2">R$/conversa</th><th className="pr-2">Veredito</th><th></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -133,7 +208,9 @@ export default function Analise() {
                           <td className="pr-2">{manual ? <Input type="date" className="!px-2 !py-1" value={m.noArDesde?.slice(0, 10) ?? ""} onChange={(e) => setM(m.id, { noArDesde: e.target.value })} /> : (m.noArDesde ? new Date(m.noArDesde).toLocaleDateString("pt-BR") : "—")}</td>
                           <td className="pr-2">{num("impressoes")}</td>
                           <td className="pr-2">{num("cliques", "w-16")}</td>
+                          <td className="pr-2">{num("alcance")}</td>
                           <td className="pr-2 font-medium">{fmtPct(m.ctr)}</td>
+                          <td className="pr-2 font-medium">{fmtTps(tps(m.conversas, m.alcance))}</td>
                           <td className="pr-2">{manual ? num("gasto") : fmtBRL(m.gasto)}</td>
                           <td className="pr-2">{num("conversas", "w-16")}</td>
                           <td className="pr-2">{cpc !== null ? fmtBRL(cpc) : "—"}</td>

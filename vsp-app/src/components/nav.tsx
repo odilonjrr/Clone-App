@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  BookOpen, CalendarDays, ChartLine, Home, Map, Megaphone, Menu, Settings, Sprout, Telescope, UserRound, X, Clapperboard,
+  BookOpen, CalendarDays, ChartLine, Home, Map, Megaphone, Menu, Settings, ShieldCheck, Sprout, Telescope, UserRound, X, Clapperboard,
 } from "lucide-react";
 
 export const NAV = [
@@ -16,7 +16,8 @@ export const NAV = [
   { href: "/stories", label: "Stories", icon: Clapperboard },
   { href: "/regioes", label: "Regiões (CEPs)", icon: Map },
   { href: "/campanhas", label: "Campanhas", icon: Megaphone },
-  { href: "/analise", label: "Análise", icon: ChartLine },
+  { href: "/analise", label: "Análise e rodízio", icon: ChartLine },
+  { href: "/auditoria", label: "Saúde do tráfego", icon: ShieldCheck },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
 ];
 

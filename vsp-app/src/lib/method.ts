@@ -14,6 +14,11 @@ export const RULES = {
   renovarSementesDias: [14, 28] as const,
   postsFeedPorSemana: 1,
   storiesPorSemana: 5,
+  // TPS = conversas iniciadas ÷ pessoas alcançadas × 100.
+  // As faixas abaixo são uma referência inicial (não vêm do playbook): ajuste com os seus números.
+  tpsBom: 1.0,
+  tpsAceitavel: 0.5,
+  rodizioDias: 7, // a cada 7 dias: oferta fraca sai, oferta nova entra
 };
 
 // Etapas na ordem do playbook. "id" é usado para marcar progresso.
@@ -25,7 +30,7 @@ export const STEPS = [
   { id: "sementes", titulo: "Plano 3 · Criar ofertas-semente", href: "/sementes", desc: "Ofertas específicas, sem erros, publicadas como carrossel ou reels." },
   { id: "regiao", titulo: "Demarcar o território (CEPs)", href: "/regioes", desc: "Lista de CEPs de 5 dígitos dos bairros que você quer dominar." },
   { id: "triade", titulo: "Plano 4 · Montar a tríade", href: "/campanhas", desc: "Reconhecimento + Engajamento + Vendas, juntos, mesma região e semente." },
-  { id: "analise", titulo: "Plano 5 · Analisar e renovar", href: "/analise", desc: "CTR, custo por conversa, troca de sementes fracas." },
+  { id: "analise", titulo: "Plano 5 · Analisar e renovar", href: "/analise", desc: "TPS, CTR, custo por conversa e rodízio semanal das ofertas." },
 ] as const;
 
 export const PROFILE_CHECKS: { id: string; grupo: string; texto: string; dica: string }[] = [
@@ -61,9 +66,10 @@ export const SEED_CHECKS: { id: string; texto: string; ajuda: string }[] = [
 // Checklist manual da tríade (quando não há API conectada).
 export type TriadStage = "reconhecimento" | "engajamento" | "vendas";
 
-export const TRIAD: Record<TriadStage, { nome: string; papel: string; objetivo: string; meta: string; cor: string; volume: string }> = {
+export const TRIAD: Record<TriadStage, { nome: string; degrau: string; papel: string; objetivo: string; meta: string; cor: string; volume: string }> = {
   reconhecimento: {
     nome: "[1] SER MAIS CONHECIDO",
+    degrau: "Conhecer",
     papel: "Provoca a descoberta: alcança quem ainda não te conhece (ou te esqueceu).",
     objetivo: "Reconhecimento",
     meta: "Maximizar o alcance dos anúncios · frequência limite 3x a cada 7 dias",
@@ -72,6 +78,7 @@ export const TRIAD: Record<TriadStage, { nome: string; papel: string; objetivo: 
   },
   engajamento: {
     nome: "[2] SER DESEJADO",
+    degrau: "Confiar",
     papel: "Ativa o desejo: quem já te viu começa a comentar, perguntar e comprar.",
     objetivo: "Engajamento",
     meta: "Destinos das mensagens · Maximizar o número de conversas",
@@ -80,6 +87,7 @@ export const TRIAD: Record<TriadStage, { nome: string; papel: string; objetivo: 
   },
   vendas: {
     nome: "[3] SER LUCRATIVO",
+    degrau: "Comprar",
     papel: "Resgata quem já se engajou e está com pressa de comprar.",
     objetivo: "Vendas",
     meta: "Destinos das mensagens · Maximizar o número de conversas",
@@ -145,10 +153,33 @@ export const FAQ = [
   { q: "Posso fazer uma campanha primeiro e as outras depois?", a: "Não. A escada só funciona com os três degraus ao mesmo tempo: conhecido → desejado → comprado." },
   { q: "Mais de um anúncio por conjunto?", a: "Sim. R$ 6/dia cobre até 2 anúncios; some R$ 6 por anúncio a mais. Sementes competindo mostram a campeã." },
   { q: "Posso editar um anúncio que está rodando?", a: "Evite. Editar reinicia o aprendizado por mais ~7 dias. Só corrija erro de configuração." },
+  { q: "Onde entra uma oferta nova?", a: "Nas 3 campanhas que já existem, cada uma num conjunto novo. Assim a oferta nova não atrapalha o aprendizado do que já está dando resultado." },
+  { q: "Posso criar uma 4ª campanha ou começar tudo de novo?", a: "Não. São só as 3 campanhas, uma por degrau, sempre ligadas. O que muda toda semana são as ofertas dentro delas." },
+  { q: "O que é TPS?", a: "Taxa de Performance: conversas iniciadas ÷ pessoas alcançadas × 100. Mostra, de cada 100 pessoas que viram a oferta, quantas chamaram você. É o número único para decidir o rodízio." },
+  { q: "O anúncio pode levar para um site?", a: "Não. Destino sempre em mensagem (WhatsApp, Direct ou Messenger), nunca em link." },
   { q: "E se o primeiro mês não der retorno?", a: "É a “verba de guerra”: o nome está sendo criado e a conta aprendendo. Mantenha contínuo, atenda bem e fidelize." },
 ];
 
 export const CONCEPTS = [
+  {
+    titulo: "Teoria dos Degraus",
+    pontos: [
+      "Ninguém compra de quem não conhece. A pessoa da sua região sobe três degraus.",
+      "Degrau 1 · Conhecer → campanha [1] SER MAIS CONHECIDO: a região vê o seu negócio toda semana, sem cansar ninguém.",
+      "Degrau 2 · Confiar → campanha [2] SER DESEJADO: quem já viu comenta, curte e chama; a oferta ganha prova social.",
+      "Degrau 3 · Comprar → campanha [3] SER LUCRATIVO: quem já confia recebe a oferta e chama no WhatsApp ou Direct.",
+      "Cada degrau é uma campanha fixa que nunca desliga.",
+    ],
+  },
+  {
+    titulo: "TPS e rodízio semanal",
+    pontos: [
+      "TPS = conversas iniciadas ÷ pessoas alcançadas × 100. Um número só para acompanhar.",
+      "A cada 7 dias, leia a TPS de cada oferta: a boa continua, a fraca sai, uma nova entra.",
+      "Oferta nova entra num conjunto novo, nas 3 campanhas, sem mexer no que está rodando.",
+      "Nunca fique sem anúncio rodando: só desligue a fraca quando a nova estiver pronta.",
+    ],
+  },
   {
     titulo: "Lei da repetição",
     pontos: [
@@ -184,4 +215,30 @@ export const CONCEPTS = [
       "Primeira experiência impecável + mecanismo de recompra (fidelidade, cashback, grupo VIP, datas especiais).",
     ],
   },
+];
+
+// ---------- Auditoria da conta (saúde do tráfego) ----------
+// Cada item é verificado automaticamente pela API (quando conectada) ou marcado à mão.
+export const AUDIT_CHECKS: { id: string; titulo: string; ajuda: string }[] = [
+  { id: "tres_campanhas", titulo: "As 3 campanhas existem, uma por degrau", ajuda: "[1] SER MAIS CONHECIDO, [2] SER DESEJADO e [3] SER LUCRATIVO." },
+  { id: "todas_ativas", titulo: "As 3 campanhas estão ativas ao mesmo tempo", ajuda: "A escada só funciona com os três degraus ligados." },
+  { id: "sem_quarta", titulo: "Nenhuma campanha extra ativa", ajuda: "Nada de quarta campanha: oferta nova entra num conjunto novo das 3." },
+  { id: "objetivos", titulo: "Objetivos certos (Reconhecimento, Engajamento, Vendas)", ajuda: "Na ordem dos degraus 1, 2 e 3." },
+  { id: "orcamento", titulo: `Orçamento diário da campanha a partir de R$ ${RULES.orcamentoMinimoDia}`, ajuda: "Orçamento da campanha (Advantage+), diário — não vitalício." },
+  { id: "sem_termino", titulo: "Sem data de término", ajuda: "Campanha contínua: nunca desliga." },
+  { id: "frequencia", titulo: `Reconhecimento: alcance com frequência máx. ${RULES.frequenciaMax}x a cada ${RULES.frequenciaDias} dias`, ajuda: "Meta “Maximizar o alcance” + controle de frequência." },
+  { id: "destino_mensagem", titulo: "Engajamento e Vendas: destino em mensagem", ajuda: "Maximizar conversas. Nunca link para site." },
+  { id: "regiao_cep", titulo: "Região por CEP (sem cidade nem raio)", ajuda: "Só a lista de CEPs da região." },
+  { id: "sem_audience_network", titulo: "Sem Audience Network (apps e sites)", ajuda: "Posicionamentos: Facebook, Instagram, Messenger e WhatsApp." },
+  { id: "anuncio_ativo", titulo: "Cada campanha tem anúncio rodando", ajuda: "Nunca fique sem oferta ativa." },
+  { id: "orcamento_por_anuncio", titulo: "Orçamento cobre a quantidade de anúncios", ajuda: `R$ ${RULES.orcamentoMinimoDia}/dia para até ${RULES.anunciosPorOrcamentoMinimo} anúncios; + R$ ${RULES.orcamentoMinimoDia} por anúncio a mais.` },
+];
+
+// ---------- Missões e níveis (gamificação local) ----------
+export const LEVELS: { nome: string; min: number }[] = [
+  { nome: "Semente", min: 0 },
+  { nome: "Broto", min: 60 },
+  { nome: "Muda", min: 140 },
+  { nome: "Árvore", min: 220 },
+  { nome: "Pomar", min: 300 }, // máximo possível: 330 pontos
 ];

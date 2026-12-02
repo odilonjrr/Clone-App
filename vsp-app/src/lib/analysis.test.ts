@@ -55,3 +55,41 @@ test("adLibraryUrl monta busca no Brasil", () => {
   assert.equal(u.searchParams.get("country"), "BR");
   assert.equal(u.searchParams.get("q"), "Pizzaria do Zé");
 });
+
+test("TPS: conversas ÷ alcance × 100 e faixas", async () => {
+  const { tps, tpsNivel } = await import("./analysis.ts");
+  assert.equal(tps(6, 800), 0.75);
+  assert.equal(tps(1, 0), null);
+  assert.equal(tpsNivel(1.24), "bom");
+  assert.equal(tpsNivel(0.62), "aceitavel");
+  assert.equal(tpsNivel(0.38), "trocar");
+});
+
+test("rodízio: agrupa por oferta nas 3 campanhas, troca a fraca, aguarda a nova", async () => {
+  const { weeklyRotation } = await import("./analysis.ts");
+  const now = new Date("2026-11-20T12:00:00");
+  const ad = (nome: string, alcance: number, conversas: number, noArDesde = "2026-11-01"): AdMetric => ({ ...base, id: nome, nome, alcance, conversas, noArDesde });
+  const r = weeklyRotation(
+    [
+      ad("Promoção · reconhecimento", 1000, 8), ad("Promoção · engajamento", 500, 10),
+      ad("Bastidor · engajamento", 1000, 3),
+      ad("Nova · engajamento", 400, 0, "2026-11-18"),
+      { ...ad("Pausada · vendas", 10, 5), status: "PAUSED" },
+    ],
+    now,
+  );
+  assert.equal(r.ofertas.length, 3);
+  assert.deepEqual(r.ficam.map((o) => o.oferta), ["Promoção"]);
+  assert.deepEqual(r.saem.map((o) => o.oferta), ["Bastidor"]);
+  assert.deepEqual(r.aguardam.map((o) => o.oferta), ["Nova"]);
+  assert.equal(r.precisaNovaAntes, false);
+  const so = weeklyRotation([ad("Bastidor · engajamento", 1000, 3)], now);
+  assert.equal(so.precisaNovaAntes, true);
+});
+
+test("nível sobe com os pontos", async () => {
+  const { level } = await import("./analysis.ts");
+  assert.equal(level(0).nome, "Semente");
+  assert.equal(level(60).nome, "Broto");
+  assert.equal(level(330).proximo, null);
+});

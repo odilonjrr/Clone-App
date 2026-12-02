@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, CircleCheck, Circle } from "lucide-react";
+import { ArrowRight, CircleCheck, Circle, Trophy, ShieldCheck, Thermometer } from "lucide-react";
 import { useData, update } from "@/lib/store";
 import { STEPS, RULES } from "@/lib/method";
-import { operationAlerts, profileScore, weekDays, isoDate } from "@/lib/analysis";
+import { operationAlerts, profileNota, weekDays, isoDate, missions, level, weeklyRotation, tpsNivel } from "@/lib/analysis";
 import { Card, PageHeader, Progress, Notice, Badge, useStatus } from "@/components/ui";
 
 export default function Painel() {
@@ -19,6 +19,12 @@ export default function Painel() {
   const storiesWeek = postsWeek.filter((p) => p.tipo === "story");
   const sementesNoAr = d.seeds.filter((s) => s.status === "no_ar").length;
   const today = isoDate(now);
+  const ms = missions(d, now);
+  const pontos = ms.filter((m) => m.feito).reduce((a, m) => a + m.pontos, 0);
+  const lv = level(pontos);
+  const proxima = ms.find((m) => !m.feito);
+  const rot = weeklyRotation(d.metrics, now);
+  const NIVEL = { bom: "Bom", aceitavel: "Aceitável", trocar: "Trocar" } as const;
 
   return (
     <>
@@ -34,6 +40,44 @@ export default function Painel() {
           </Notice>
         </div>
       )}
+
+      <div className="mb-4 grid gap-4 sm:grid-cols-3">
+        <Card>
+          <p className="flex items-center gap-2 text-sm text-muted"><Trophy size={16} /> Nível</p>
+          <p className="mt-1 text-2xl font-bold">{lv.nome}</p>
+          <p className="text-sm text-muted">{pontos} pontos{lv.proximo ? ` · faltam ${lv.proximo.faltam} para ${lv.proximo.nome}` : " · nível máximo"}</p>
+        </Card>
+        <Link href="/analise" className="block">
+          <Card className="h-full hover:opacity-90">
+            <p className="flex items-center gap-2 text-sm text-muted"><Thermometer size={16} /> Temperatura · TPS da semana</p>
+            <p className="mt-1 text-2xl font-bold">{rot.tpsSemana === null ? "—" : rot.tpsSemana.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</p>
+            <p className="text-sm text-muted">{rot.tpsSemana === null ? "Sem métricas ainda" : NIVEL[tpsNivel(rot.tpsSemana)]}{rot.saem.length ? ` · ${rot.saem.length} oferta(s) para trocar` : ""}</p>
+          </Card>
+        </Link>
+        <Link href="/auditoria" className="block">
+          <Card className="h-full hover:opacity-90">
+            <p className="flex items-center gap-2 text-sm text-muted"><ShieldCheck size={16} /> Saúde do tráfego</p>
+            <p className="mt-1 text-2xl font-bold">{d.auditoria.saude === null ? "—" : `${d.auditoria.saude}%`}</p>
+            <p className="text-sm text-muted">{d.auditoria.saude === null ? "Ainda não conferida" : d.auditoria.saude >= 90 ? "Do jeito do método" : "Tem item para ajustar"}</p>
+          </Card>
+        </Link>
+      </div>
+
+      <Card title="Missões" className="mb-4" actions={proxima && <Link href={proxima.href} className="inline-flex items-center gap-1 text-sm font-medium text-brand">Próxima: {proxima.titulo} <ArrowRight size={14} /></Link>}>
+        <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+          {ms.map((m) => (
+            <li key={m.id}>
+              <Link href={m.href} className="flex items-start gap-2 rounded-lg p-2 text-sm hover:bg-surface-2">
+                {m.feito ? <CircleCheck size={18} className="mt-0.5 shrink-0 text-brand" /> : <Circle size={18} className="mt-0.5 shrink-0 text-muted" />}
+                <span className="min-w-0">
+                  <span className={m.feito ? "text-muted line-through" : "font-medium"}>{m.titulo}</span>
+                  <span className="block text-xs text-muted">+{m.pontos} pts{m.semanal ? " · toda semana" : ""} · {m.desc}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card title="Próximo passo" className="md:col-span-2">
@@ -69,7 +113,7 @@ export default function Painel() {
             <Row k="Posts no feed (planejados)" v={`${feedWeek.length} / ${RULES.postsFeedPorSemana}+`} ok={feedWeek.length >= RULES.postsFeedPorSemana} />
             <Row k="Dias com stories (planejados)" v={`${new Set(storiesWeek.map((s) => s.data)).size} / ${RULES.storiesPorSemana}`} ok={new Set(storiesWeek.map((s) => s.data)).size >= RULES.storiesPorSemana} />
             <Row k="Sementes no ar" v={`${sementesNoAr}`} ok={sementesNoAr >= RULES.sementesAtivasMin} />
-            <Row k="Perfil otimizado" v={`${profileScore(d.profile.answers)}%`} ok={profileScore(d.profile.answers) >= 80} />
+            <Row k="Nota do perfil" v={`${profileNota(d.profile.answers).toLocaleString("pt-BR")}/10`} ok={profileNota(d.profile.answers) >= 8} />
           </dl>
           <Link href="/posts" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">Abrir calendário <ArrowRight size={14} /></Link>
         </Card>

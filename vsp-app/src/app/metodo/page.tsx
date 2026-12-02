@@ -20,10 +20,11 @@ export default function Metodo() {
         ))}
       </div>
 
-      <Card title="A escada: três campanhas ao mesmo tempo" className="mt-4">
+      <Card title="Teoria dos Degraus: três campanhas fixas, ao mesmo tempo" className="mt-4">
         <div className="grid gap-3 md:grid-cols-3">
           {Object.values(TRIAD).map((t) => (
             <div key={t.nome} className="rounded-lg bg-surface-2 p-3 text-sm">
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand">Degrau · {t.degrau}</p>
               <p className="font-semibold">{t.nome}</p>
               <p className="text-xs text-muted">Objetivo: {t.objetivo} · {t.volume}</p>
               <p className="mt-2">{t.papel}</p>
@@ -37,7 +38,9 @@ export default function Metodo() {
 
       <Card title="Regras de ouro da análise" className="mt-4">
         <ul className="list-disc space-y-1.5 pl-5 text-sm">
+          <li>TPS (conversas ÷ alcance × 100) de cada oferta, a cada {RULES.rodizioDias} dias: a boa fica, a fraca sai, uma nova entra num conjunto novo.</li>
           <li>CTR abaixo de {RULES.ctrMinimo}% nos últimos {RULES.diasParaAvaliar} dias → semente precisa melhorar (referência geral; varia por segmento).</li>
+          <li>Só 3 campanhas, sempre ligadas. Nada de 4ª campanha nem de recomeçar do zero. Destino sempre em mensagem, nunca em link.</li>
           <li>Desative sementes ruins após {RULES.diasParaAvaliar} dias e ponha novas no lugar — nunca fique sem anúncio ativo.</li>
           <li>Mantenha {RULES.sementesAtivasMin} a {RULES.sementesAtivasMax} sementes ativas por campanha; adicione novas a cada 2–4 semanas.</li>
           <li>Não edite semente rodando (reinicia o aprendizado). Não crie campanha separada por semente.</li>

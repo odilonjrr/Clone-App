@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { update, useData } from "@/lib/store";
 import { PROFILE_CHECKS } from "@/lib/method";
-import { profileScore } from "@/lib/analysis";
+import { profileNota, profileScore } from "@/lib/analysis";
 import { AiButton, AiUnavailable, Card, CheckItem, CopyButton, Field, Input, Notice, PageHeader, Progress, Textarea, useAi, useStatus } from "@/components/ui";
 
 type Sug = { username: string[]; nomePerfil: string[]; bio: string[]; destaques: string[]; postFixado: string };
@@ -25,8 +25,11 @@ export default function Perfil() {
     <>
       <PageHeader title="Plano 1 · Otimização do perfil" desc="Quem vê o anúncio entra no perfil para saber onde fica, se é confiável, quem já comprou, como funciona, o WhatsApp e quanto custa. O perfil é seu primeiro vendedor." />
       <div className="grid gap-4 lg:grid-cols-5">
-        <Card title="Check-up" className="lg:col-span-3">
-          <Progress value={sc} label="Perfil otimizado" />
+        <Card title="Diagnóstico do Instagram" className="lg:col-span-3" actions={<span className="text-sm">Nota <b className="text-lg">{profileNota(p.answers).toLocaleString("pt-BR", { minimumFractionDigits: 1 })}</b>/10</span>}>
+          <Progress value={sc} label={`${PROFILE_CHECKS.filter((c) => p.answers[c.id]).length} de ${PROFILE_CHECKS.length} pontos certos`} />
+          {PROFILE_CHECKS.some((c) => !p.answers[c.id]) && (
+            <p className="mt-3 text-sm"><b>Arrume primeiro:</b> {PROFILE_CHECKS.filter((c) => !p.answers[c.id]).slice(0, 3).map((c) => c.texto).join(" · ")}</p>
+          )}
           {grupos.map((g) => (
             <div key={g} className="mt-4">
               <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{g}</p>

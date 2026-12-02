@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Rocket, ListChecks, Trash2 } from "lucide-react";
+import { Rocket, ListChecks, Trash2, RefreshCcw } from "lucide-react";
 import { nowIso, uid, update, useData } from "@/lib/store";
 import { RULES, TRIAD, TRIAD_STEPS, type TriadStage } from "@/lib/method";
 import { fmtBRL } from "@/lib/analysis";
@@ -110,10 +110,10 @@ export default function Campanhas() {
       <div className="grid gap-4 md:grid-cols-3">
         {STAGES.map((st) => (
           <div key={st} className="rounded-xl border border-line bg-surface p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{TRIAD[st].objetivo} · {TRIAD[st].volume}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Degrau {STAGES.indexOf(st) + 1} · {TRIAD[st].degrau} · {TRIAD[st].objetivo}</p>
             <p className="mt-1 font-semibold">{TRIAD[st].nome}</p>
             <p className="mt-1 text-sm text-muted">{TRIAD[st].papel}</p>
-            <p className="mt-2 text-xs">{TRIAD[st].meta}</p>
+            <p className="mt-2 text-xs">{TRIAD[st].meta} · {TRIAD[st].volume}</p>
             <div className="mt-3">
               <Field label="R$ por dia">
                 <Input type="number" min={RULES.orcamentoMinimoDia} step={1} value={Number(t[BUDGET_KEY[st]])} onChange={(e) => setT({ [BUDGET_KEY[st]]: Number(e.target.value) } as Partial<TriadConfig>)} />
@@ -162,17 +162,7 @@ export default function Campanhas() {
               <p className="mb-2 text-sm font-medium">Post da semente no Instagram (usar post existente)</p>
               {mediaErr && <Notice tone="err">{mediaErr}</Notice>}
               {!media && !mediaErr && <p className="text-sm text-muted">Carregando seus posts…</p>}
-              {media && (
-                <div className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
-                  {media.map((m) => (
-                    <button key={m.id} onClick={() => setT({ igMediaId: m.id })} className={`overflow-hidden rounded-lg border-2 text-left ${t.igMediaId === m.id ? "border-brand" : "border-transparent"}`} title={m.caption}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={m.thumbnail_url || m.media_url} alt={m.caption?.slice(0, 60) || "post"} className="aspect-square w-full object-cover" />
-                      <span className="block truncate px-1 py-0.5 text-[10px] text-muted">{new Date(m.timestamp).toLocaleDateString("pt-BR")} · {m.media_type}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              {media && <MediaPicker media={media} value={t.igMediaId} onChange={(id) => setT({ igMediaId: id })} />}
             </div>
           )}
         </Card>
@@ -203,6 +193,8 @@ export default function Campanhas() {
         {result && <div className="mt-3"><Notice tone={result.tone}>{result.msg}</Notice></div>}
         <div className="mt-3"><Notice>Campanhas são <b>contínuas</b>: sem data de término. Quem liga e desliga nunca estabiliza. Ignore avisos da Meta sobre público pequeno — o território é delimitado de propósito.</Notice></div>
       </Card>
+
+      <NovaOferta metaOk={metaOk} media={media} />
 
       {manual && (
         <Card title={`Passo a passo · ${manual.regionNome || "região"} · ${manual.seedTitulo || "semente"}`} className="mt-4">
@@ -247,6 +239,105 @@ export default function Campanhas() {
         </Card>
       )}
     </>
+  );
+}
+
+function MediaPicker({ media, value, onChange }: { media: IgMedia[]; value: string; onChange: (id: string) => void }) {
+  return (
+    <div className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">
+      {media.map((m) => (
+        <button key={m.id} onClick={() => onChange(m.id)} className={`overflow-hidden rounded-lg border-2 text-left ${value === m.id ? "border-brand" : "border-transparent"}`} title={m.caption}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={m.thumbnail_url || m.media_url} alt={m.caption?.slice(0, 60) || "post"} className="aspect-square w-full object-cover" />
+          <span className="block truncate px-1 py-0.5 text-[10px] text-muted">{new Date(m.timestamp).toLocaleDateString("pt-BR")} · {m.media_type}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const NOVA_OFERTA_PASSOS = [
+  "Publique a oferta nova no Instagram (carrossel ou reels) antes de anunciar",
+  "No Gerenciador, abra a campanha [1] SER MAIS CONHECIDO → duplique um conjunto que está rodando (ou crie um novo) — NÃO edite o que está no ar",
+  "No conjunto novo: mesma lista de CEPs, mesma frequência 3x/7 dias; troque só o anúncio para “Usar post existente” → o post novo",
+  "Repita nas campanhas [2] SER DESEJADO e [3] SER LUCRATIVO (destino em mensagem, mesmo modelo de conversa)",
+  "Confira se o orçamento da campanha cobre os anúncios ativos (R$ 6/dia até 2; +R$ 6 por anúncio a mais)",
+  "Só depois que a nova estiver no ar, desligue a oferta fraca (Análise → Aprovar rodízio)",
+];
+
+/** Rodízio: oferta nova entra num conjunto novo das 3 campanhas existentes. Nunca uma 4ª campanha. */
+function NovaOferta({ metaOk, media }: { metaOk: boolean; media: IgMedia[] | null }) {
+  const d = useData();
+  const [seedId, setSeedId] = useState("");
+  const [igMediaId, setIgMediaId] = useState("");
+  const [ativar, setAtivar] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ tone: "ok" | "err" | "warn"; msg: string } | null>(null);
+  const [passos, setPassos] = useState<Record<number, boolean>>({});
+  const t = d.triad;
+  const region = d.regions.find((r) => r.id === t.regionId);
+  const seed = d.seeds.find((s) => s.id === seedId);
+  const media_ = igMediaId || seed?.igMediaId || "";
+
+  const enviar = async () => {
+    if (!region || !seed || !media_) return;
+    if (!confirm(`Colocar “${seed.titulo}” num conjunto novo de cada uma das 3 campanhas${ativar ? " JÁ ATIVO" : " (pausado)"}?`)) return;
+    setBusy(true);
+    setRes(null);
+    try {
+      const z = await fetch("/api/meta/zips", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ceps: region.ceps }) });
+      const zj = await z.json();
+      if (!z.ok) throw new Error(zj.error);
+      const r = await fetch("/api/meta/offer", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          regionNome: region.nome || "Região", zipKeys: zj.found.map((f: { key: string }) => f.key), igMediaId: media_, seedTitulo: seed.titulo,
+          orcamentos: { reconhecimento: 0, engajamento: 0, vendas: 0 }, idadeMin: t.idadeMin, idadeMax: t.idadeMax, destinos: t.destinos, ativar,
+        }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      const results = j.results as { etapa: string; erro?: string }[];
+      update((x) => ({
+        ...x,
+        seeds: x.seeds.map((s) => (s.id === seed.id ? { ...s, igMediaId: media_, status: ativar ? "no_ar" : s.status, noArDesde: ativar ? nowIso() : s.noArDesde } : s)),
+        campaigns: [{ id: uid(), criadaEm: nowIso(), regionNome: region.nome, seedTitulo: `${seed.titulo} (oferta nova)`, modo: "api", metaIds: results, checklist: {} }, ...x.campaigns],
+      }));
+      const erros = results.filter((x) => x.erro);
+      setRes(erros.length ? { tone: "warn", msg: `Com erro em: ${erros.map((e) => `${e.etapa}: ${e.erro}`).join(" | ")}` } : { tone: "ok", msg: ativar ? "Oferta nova no ar nas 3 campanhas." : "Oferta nova criada PAUSADA nas 3 campanhas. Confira no Gerenciador e ative." });
+    } catch (e) {
+      setRes({ tone: "err", msg: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card id="nova-oferta" title={<span className="flex items-center gap-2"><RefreshCcw size={16} /> Rodízio · colocar oferta nova</span>} className="mt-4">
+      <p className="mb-3 text-sm text-muted">Oferta nova entra <b>num conjunto novo</b> dentro das 3 campanhas que já existem — sem mexer no que está dando resultado e sem criar uma 4ª campanha. Usa a região e os destinos configurados acima.</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Oferta nova">
+          <Select value={seedId} onChange={(e) => { setSeedId(e.target.value); setIgMediaId(""); }}>
+            <option value="">Escolha…</option>
+            {d.seeds.filter((s) => s.status === "rascunho" || s.status === "publicada").map((s) => <option key={s.id} value={s.id}>{s.titulo || "(sem título)"}</option>)}
+          </Select>
+        </Field>
+        <Field label="Região"><Input readOnly value={region ? `${region.nome} · ${region.ceps.length} CEPs` : "Escolha a região no passo 1"} /></Field>
+      </div>
+      {metaOk ? (
+        <>
+          {media && seed && <div className="mt-3"><p className="mb-2 text-sm font-medium">Post da oferta nova</p><MediaPicker media={media} value={media_} onChange={setIgMediaId} /></div>}
+          <label className="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" className="accent-[var(--brand)]" checked={ativar} onChange={(e) => setAtivar(e.target.checked)} /> Já entrar ativa (as campanhas já estão rodando)</label>
+          <div className="mt-3"><Button variant="primary" disabled={busy || !seed || !region || !media_} onClick={enviar}><Rocket size={15} /> {busy ? "Enviando…" : "Colocar nas 3 campanhas"}</Button></div>
+          {res && <div className="mt-3"><Notice tone={res.tone}>{res.msg}</Notice></div>}
+        </>
+      ) : (
+        <div className="mt-3">
+          {NOVA_OFERTA_PASSOS.map((p, i) => <CheckItem key={i} checked={!!passos[i]} label={p} onChange={(v) => setPassos({ ...passos, [i]: v })} />)}
+        </div>
+      )}
+    </Card>
   );
 }
 

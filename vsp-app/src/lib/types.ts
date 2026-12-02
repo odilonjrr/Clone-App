@@ -127,6 +127,17 @@ export type AdMetric = {
 
 export type JournalEntry = { id: string; data: string; texto: string };
 
+// Registro de cada rodízio semanal aprovado.
+export type RotationRecord = { id: string; data: string; sairam: string[]; tpsSemana: number | null };
+
+// Última auditoria da conta (saúde do tráfego).
+export type AuditRecord = {
+  data: string | null;
+  saude: number | null; // 0–100
+  fonte: "api" | "manual";
+  marcados: Record<string, boolean>; // checklist manual
+};
+
 export type AppData = {
   version: 1;
   business: Business;
@@ -140,4 +151,6 @@ export type AppData = {
   metrics: AdMetric[];
   stepsDone: Record<string, boolean>;
   journal: JournalEntry[];
+  rodizios: RotationRecord[];
+  auditoria: AuditRecord;
 };

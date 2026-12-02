@@ -4,10 +4,11 @@ import { Nav } from "@/components/nav";
 
 export const metadata: Metadata = {
   title: "Semeador",
+  appleWebApp: { capable: true, title: "Semeador", statusBarStyle: "default" },
   description: "Posts, ofertas-semente e tráfego pago para negócio local, num só lugar.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1f6f4a" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

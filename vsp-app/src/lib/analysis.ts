@@ -1,6 +1,6 @@
 // Funções puras de análise — testadas em analysis.test.ts.
-import { RULES, PROFILE_CHECKS, SEED_CHECKS } from "./method.ts";
-import type { AdMetric, Post, Seed } from "./types.ts";
+import { RULES, PROFILE_CHECKS, SEED_CHECKS, LEVELS } from "./method.ts";
+import type { AdMetric, AppData, Post, Seed } from "./types.ts";
 
 export const DAY = 24 * 60 * 60 * 1000;
 
@@ -39,6 +39,8 @@ export function score(answers: Record<string, boolean>, ids: { id: string }[]): 
 }
 
 export const profileScore = (a: Record<string, boolean>) => score(a, PROFILE_CHECKS);
+/** Nota do perfil de 0 a 10 (uma casa decimal). */
+export const profileNota = (a: Record<string, boolean>) => Math.round(profileScore(a)) / 10;
 export const seedScore = (s: Pick<Seed, "checklist">) => score(s.checklist, SEED_CHECKS);
 
 export type SeedVerdict = {
@@ -57,6 +59,72 @@ export function judgeAd(m: AdMetric, now: Date, ctrMin = RULES.ctrMinimo): SeedV
     return { acao: "trocar", motivo: `CTR ${fmtPct(m.ctr)} abaixo de ${fmtPct(ctrMin)}. Desative e coloque uma semente nova no lugar (sem ficar sem anúncio ativo).` };
   }
   return { acao: "manter", motivo: `CTR ${fmtPct(m.ctr)} dentro da referência.` };
+}
+
+// ---------- TPS e rodízio semanal ----------
+
+/** TPS = conversas iniciadas ÷ pessoas alcançadas × 100. Null sem alcance. */
+export function tps(conversas: number, alcance: number): number | null {
+  return alcance > 0 ? +((conversas / alcance) * 100).toFixed(2) : null;
+}
+
+export type TpsNivel = "bom" | "aceitavel" | "trocar";
+export function tpsNivel(v: number, bom = RULES.tpsBom, aceitavel = RULES.tpsAceitavel): TpsNivel {
+  return v >= bom ? "bom" : v >= aceitavel ? "aceitavel" : "trocar";
+}
+
+/** Nome da oferta a partir do nome do anúncio ("Oferta · etapa" → "Oferta"). */
+export function offerKey(nomeAnuncio: string): string {
+  return (nomeAnuncio.split(" · ")[0] || nomeAnuncio).trim() || "(sem nome)";
+}
+
+export type OfferRow = {
+  oferta: string;
+  ads: AdMetric[];
+  alcance: number;
+  conversas: number;
+  gasto: number;
+  tps: number | null;
+  nivel: TpsNivel | null;
+  dias: number | null; // há quantos dias a oferta roda (anúncio mais antigo)
+  pronta: boolean; // já tem os dias mínimos para avaliar
+};
+
+export type Rotation = {
+  ofertas: OfferRow[];
+  ficam: OfferRow[];
+  saem: OfferRow[];
+  aguardam: OfferRow[];
+  tpsSemana: number | null;
+  /** Se todas as ofertas avaliadas saírem, a conta ficaria sem anúncio: a nova precisa entrar antes. */
+  precisaNovaAntes: boolean;
+};
+
+/** Agrupa os anúncios ATIVOS por oferta (a mesma oferta roda nas 3 campanhas) e decide o rodízio.
+ *  Obs.: somar o alcance das 3 campanhas conta a mesma pessoa mais de uma vez — é uma aproximação. */
+export function weeklyRotation(metrics: AdMetric[], now: Date): Rotation {
+  const ativos = metrics.filter((m) => m.status === "ACTIVE");
+  const groups = new Map<string, AdMetric[]>();
+  for (const m of ativos) {
+    const k = offerKey(m.nome);
+    groups.set(k, [...(groups.get(k) ?? []), m]);
+  }
+  const ofertas: OfferRow[] = [...groups].map(([oferta, ads]) => {
+    const alcance = ads.reduce((a, m) => a + m.alcance, 0);
+    const conversas = ads.reduce((a, m) => a + m.conversas, 0);
+    const gasto = ads.reduce((a, m) => a + m.gasto, 0);
+    const v = tps(conversas, alcance);
+    const datas = ads.map((m) => m.noArDesde).filter((x): x is string => !!x);
+    const dias = datas.length ? Math.max(...datas.map((d) => daysBetween(d, now))) : null;
+    return { oferta, ads, alcance, conversas, gasto, tps: v, nivel: v === null ? null : tpsNivel(v), dias, pronta: dias === null || dias >= RULES.rodizioDias };
+  });
+  ofertas.sort((a, b) => (b.tps ?? -1) - (a.tps ?? -1));
+  const aguardam = ofertas.filter((o) => !o.pronta || o.tps === null);
+  const saem = ofertas.filter((o) => o.pronta && o.nivel === "trocar");
+  const ficam = ofertas.filter((o) => !aguardam.includes(o) && !saem.includes(o));
+  const alc = ofertas.reduce((a, o) => a + o.alcance, 0);
+  const conv = ofertas.reduce((a, o) => a + o.conversas, 0);
+  return { ofertas, ficam, saem, aguardam, tpsSemana: tps(conv, alc), precisaNovaAntes: saem.length > 0 && ficam.length + aguardam.length === 0 };
 }
 
 export function costPerConversation(m: AdMetric): number | null {
@@ -134,4 +202,41 @@ export function adLibraryUrl(q: string): string {
     media_type: "all",
   });
   return `https://www.facebook.com/ads/library/?${params.toString()}`;
+}
+
+// ---------- Missões, pontos e nível ----------
+
+export type Mission = { id: string; titulo: string; desc: string; href: string; pontos: number; feito: boolean; semanal: boolean };
+
+export function missions(d: AppData, now: Date): Mission[] {
+  const week = weekDays(now);
+  const seteDias = now.getTime() - 7 * DAY;
+  const feedSemana = d.posts.some((p) => p.tipo !== "story" && p.status === "publicado" && p.publicadoEm && week.includes(isoDate(new Date(p.publicadoEm))));
+  const diasStories = new Set(d.posts.filter((p) => p.tipo === "story" && week.includes(p.data)).map((p) => p.data)).size;
+  const noAr = d.seeds.filter((s) => s.status === "no_ar").length;
+  const ultimaAnalise = d.metrics.map((m) => new Date(m.atualizadoEm).getTime()).sort().at(-1) ?? 0;
+  const ultimoRodizio = d.rodizios.map((r) => new Date(r.data).getTime()).sort().at(-1) ?? 0;
+  const auditOk = d.auditoria.saude !== null && d.auditoria.saude >= 90 && !!d.auditoria.data && new Date(d.auditoria.data).getTime() >= seteDias;
+  const m = (id: string, titulo: string, desc: string, href: string, pontos: number, feito: boolean, semanal = false): Mission => ({ id, titulo, desc, href, pontos, feito, semanal });
+  return [
+    m("negocio", "Cadastrar o negócio", "Nome e segmento preenchidos.", "/configuracoes", 20, !!(d.business.nome && d.business.segmento)),
+    m("perfil", "Perfil nota 8+", "Check-up do Instagram com nota 8 ou mais.", "/perfil", 30, profileNota(d.profile.answers) >= 8),
+    m("concorrentes", "Espionar 3 concorrentes", "Três fichas na Biblioteca de Anúncios.", "/concorrentes", 20, d.competitors.length >= 3),
+    m("semente", "Primeira oferta-semente", "Uma semente com checklist 80%+.", "/sementes", 30, d.seeds.some((s) => seedScore(s) >= 80)),
+    m("regiao", "Demarcar a região", "Uma região com CEPs.", "/regioes", 20, d.regions.some((r) => r.ceps.length > 0)),
+    m("triade", "Montar as 3 campanhas", "Estrutura criada (API ou passo a passo).", "/campanhas", 50, d.campaigns.length > 0),
+    m("sementes_ar", `Manter ${RULES.sementesAtivasMin}–${RULES.sementesAtivasMax} ofertas no ar`, "Ofertas com status “no ar”.", "/sementes", 30, noAr >= RULES.sementesAtivasMin && noAr <= RULES.sementesAtivasMax, true),
+    m("feed", "Post no feed da semana", "Pelo menos 1 publicado nesta semana.", "/posts", 20, feedSemana, true),
+    m("stories", `Stories em ${RULES.storiesPorSemana} dias`, "Planejados no calendário desta semana.", "/stories", 20, diasStories >= RULES.storiesPorSemana, true),
+    m("analise", "Ler os números da semana", "Métricas atualizadas nos últimos 7 dias.", "/analise", 20, ultimaAnalise >= seteDias, true),
+    m("rodizio", "Fazer o rodízio de ofertas", "Rodízio aprovado nos últimos 7 dias.", "/analise", 30, ultimoRodizio >= seteDias, true),
+    m("auditoria", "Saúde do tráfego 90%+", "Auditoria feita nos últimos 7 dias.", "/auditoria", 40, auditOk, true),
+  ];
+}
+
+export function level(pontos: number): { nome: string; proximo: { nome: string; faltam: number } | null } {
+  let i = 0;
+  for (let j = 0; j < LEVELS.length; j++) if (pontos >= LEVELS[j].min) i = j;
+  const nx = LEVELS[i + 1];
+  return { nome: LEVELS[i].nome, proximo: nx ? { nome: nx.nome, faltam: nx.min - pontos } : null };
 }
