@@ -39,6 +39,20 @@ export function emptyData(): AppData {
 
 let cache: AppData | null = null;
 const listeners = new Set<() => void>();
+
+// Momento da última gravação (para mostrar “✓ Salvo” na tela).
+let lastSave = 0;
+const saveListeners = new Set<() => void>();
+export function useLastSave(): number {
+  return useSyncExternalStore(
+    (cb) => {
+      saveListeners.add(cb);
+      return () => saveListeners.delete(cb);
+    },
+    () => lastSave,
+    () => 0,
+  );
+}
 const SERVER_SNAPSHOT = emptyData();
 
 function read(): AppData {
@@ -69,10 +83,13 @@ function write(next: AppData) {
   cache = next;
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
+    lastSave = Date.now();
   } catch {
     // armazenamento cheio ou bloqueado: mantém em memória nesta sessão
+    lastSave = -Date.now();
   }
   listeners.forEach((l) => l());
+  saveListeners.forEach((l) => l());
 }
 
 export function update(fn: (d: AppData) => AppData) {

@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { Check, Download, Save, Upload } from "lucide-react";
 import { replaceAll, update, useData } from "@/lib/store";
 import type { Business } from "@/lib/types";
 import { Badge, Button, Card, Field, Input, Notice, PageHeader, Textarea, useStatus } from "@/components/ui";
@@ -22,6 +22,13 @@ export default function Config() {
   const status = useStatus();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
+  const [salvo, setSalvo] = useState(false);
+  const salvar = () => {
+    // Os campos já gravam a cada alteração; o botão confirma e marca a etapa.
+    update((x) => ({ ...x, stepsDone: { ...x.stepsDone, negocio: Boolean(x.business.nome) } }));
+    setSalvo(true);
+    setTimeout(() => setSalvo(false), 2500);
+  };
   const set = (k: keyof Business, v: string) =>
     update((x) => ({ ...x, business: { ...x.business, [k]: v }, stepsDone: { ...x.stepsDone, negocio: Boolean(x.business.nome || v) } }));
 
@@ -59,6 +66,10 @@ export default function Config() {
               </div>
             ))}
           </div>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button variant="primary" onClick={salvar}>{salvo ? <><Check size={15} /> Dados salvos</> : <><Save size={15} /> Salvar dados</>}</Button>
+            <p className="text-xs text-muted">Tudo o que você digita é salvo automaticamente neste aparelho.</p>
+          </div>
         </Card>
         <div className="space-y-4">
           <Card title="Conexões">
@@ -74,7 +85,7 @@ export default function Config() {
             {status?.meta.ok && <p className="mt-2 text-xs text-muted">{status.meta.nome} · conta {status.meta.conta} ({status.meta.moeda})</p>}
             {status?.meta.erro && <div className="mt-2"><Notice tone="err">{status.meta.erro}</Notice></div>}
             {status && status.meta.faltando.length > 0 && <div className="mt-2"><Notice tone="warn">Faltando: {status.meta.faltando.join(", ")}</Notice></div>}
-            <p className="mt-3 text-xs text-muted">As chaves ficam no arquivo <code>.env.local</code> do servidor (veja <code>.env.example</code> e o README). Elas nunca são salvas no navegador.</p>
+            <p className="mt-3 text-xs text-muted">Para ligar: na Vercel, abra o projeto → <b>Settings → Environment Variables</b>, adicione as chaves (<code>ANTHROPIC_API_KEY</code> para a IA; <code>META_…</code> para a Meta, veja o README) e faça um <b>Redeploy</b>. No computador, use o arquivo <code>.env.local</code>. As chaves ficam só no servidor, nunca no navegador.</p>
           </Card>
           <Card title="Backup">
             <p className="mb-3 text-sm text-muted">Seus dados ficam só neste navegador. Exporte um backup de vez em quando — e para levar para outro aparelho.</p>
