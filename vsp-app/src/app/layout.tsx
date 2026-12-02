@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav } from "@/components/nav";
+import { SavedIndicator } from "@/components/saved";
 
 export const metadata: Metadata = {
   title: "Semeador",
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="mx-auto max-w-5xl">{children}</div>
           </main>
         </div>
+        <SavedIndicator />
       </body>
     </html>
   );
