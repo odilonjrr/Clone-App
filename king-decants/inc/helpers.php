@@ -636,7 +636,7 @@ function product_img(array $product, string $class = ''): string
     return sprintf(
         '<img src="%s" alt="%s" loading="lazy" class="%s" onerror="this.onerror=null;this.src=\'%s\'">',
         e(product_image_src((string) $product['image_url'])),
-        e($product['name']),
+        e($product['name'] . ((int) ($product['is_decant'] ?? 1) === 1 ? ' — decant de perfume' : ' — perfume') . ' | King Decants'),
         e($class),
         e($fallback)
     );
@@ -810,4 +810,14 @@ function hero_image_opaque(?string $heroImage): bool
     } catch (Throwable $e) {
     }
     return $opaque;
+}
+
+/** "Perfume Floral Nº 5" -> "perfume-floral-n-5" (endereços de produto e artigo). */
+function slugify(string $text): string
+{
+    $text = function_exists('transliterator_transliterate')
+        ? transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text)
+        : strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text));
+    $text = preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $text)) ?? '';
+    return trim(substr($text, 0, 150), '-');
 }

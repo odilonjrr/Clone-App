@@ -11,7 +11,7 @@
  */
 $index = $index ?? 0;
 $inStock = (int) $product['stock'] > 0;
-$productUrl = url('product.php?slug=' . urlencode($product['slug']));
+$productUrl = url(product_path($product));
 $ratingCount = (int) ($product['rating_count'] ?? 0);
 $subtitle = trim((string) ($product['concentration'] ?? '')) ?: (string) $product['tagline'];
 ?>

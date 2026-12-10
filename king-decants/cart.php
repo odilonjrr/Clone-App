@@ -99,7 +99,7 @@ require __DIR__ . '/inc/header.php';
             <div class="space-y-4 lg:col-span-2">
                 <?php foreach ($cart['items'] as $item): ?>
                     <div class="panel flex gap-4 p-4 animate-fade-up sm:gap-6 sm:p-5">
-                        <a href="<?= e(url('product.php?slug=' . urlencode($item['slug']))) ?>" class="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-ink-900 sm:h-32 sm:w-28">
+                        <a href="<?= e(url(product_path($item))) ?>" class="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-ink-900 sm:h-32 sm:w-28">
                             <?= product_img($item, 'h-full w-full object-cover') ?>
                         </a>
                         <div class="flex flex-1 flex-col">

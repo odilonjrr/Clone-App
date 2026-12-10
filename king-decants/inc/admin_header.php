@@ -21,6 +21,9 @@ $adminLinks = [
     'coupons'   => ['Cupons', 'admin/coupons.php', 'tag'],
     'email'     => ['E-mails', 'admin/email.php', 'mail'],
     'appearance'=> ['Aparência', 'admin/appearance.php', 'crown'],
+    'seo'       => ['Google e IAs', 'admin/seo.php', 'search'],
+    'blog'      => ['Blog', 'admin/blog.php', 'edit'],
+    'faqs'      => ['Perguntas frequentes', 'admin/faqs.php', 'info'],
     'account'   => ['Minha conta', 'admin/account.php', 'user'],
 ];
 ?>

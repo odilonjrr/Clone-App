@@ -36,15 +36,6 @@ if ($id) {
 }
 $collections = collections(true);
 
-/** Gera slug ASCII a partir do nome ("Decants Básicos" -> "decants-basicos"). */
-function slugify(string $text): string
-{
-    $text = function_exists('transliterator_transliterate')
-        ? transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $text)
-        : strtolower((string) iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $text));
-    $text = preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $text)) ?? '';
-    return trim(substr($text, 0, 150), '-');
-}
 
 $errors = [];
 $old = $product ?: [
@@ -120,6 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'partner_variant'   => clean_string($_POST['partner_variant'] ?? '', 100),
         'is_active'         => isset($_POST['is_active']) ? 1 : 0,
         'is_decant'         => ($_POST['is_decant'] ?? '1') === '0' ? 0 : 1,
+        'seo_title'         => clean_string($_POST['seo_title'] ?? '', 70),
+        'meta_description'  => clean_string($_POST['meta_description'] ?? '', 170),
         'image_url'         => $product['image_url'] ?? '',
         'concentration'     => clean_string($_POST['concentration'] ?? '', 60),
         'notes_top'         => clean_string($_POST['notes_top'] ?? '', 255),
@@ -359,6 +352,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Tipo: decant (envasado) ou perfume inteiro original
         db()->prepare('UPDATE products SET is_decant = ? WHERE id = ?')->execute([$old['is_decant'], $id]);
 
+        // SEO: título e descrição no Google (em branco = automáticos)
+        db()->prepare('UPDATE products SET seo_title = ?, meta_description = ? WHERE id = ?')
+            ->execute([$old['seo_title'] ?: null, $old['meta_description'] ?: null, $id]);
+
         // Loja parceira: link e variação (zera a última leitura se o link mudou)
         $linkChanged = ($product['partner_url'] ?? '') !== $old['partner_url'] || ($product['partner_variant'] ?? '') !== $old['partner_variant'];
         db()->prepare('UPDATE products SET partner_url = ?, partner_variant = ?' . ($linkChanged ? ', partner_status = NULL, partner_checked_at = NULL, partner_price = NULL' : '') . ' WHERE id = ?')
@@ -411,6 +408,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($newGallery || $removeIds) {
             admin_log('product_gallery', 'product', $id, '+' . count($newGallery) . ' / -' . count($removeIds) . ' fotos');
+        }
+        if ($old['is_active']) {
+            indexnow_ping([product_path(['id' => $id, 'slug' => $old['slug']])]);
         }
         redirect(url('admin/product_edit.php?id=' . $id));
     }
@@ -549,6 +549,22 @@ require dirname(__DIR__) . '/inc/admin_header.php';
                 <p class="mt-1 text-[11px] text-ink-500">Em "Perfume inteiro original" a página do produto não mostra "Envasado a partir do frasco original" e usa "perfume" no lugar de "decant".</p>
             </div>
         </div>
+
+        <!-- Google (SEO) -->
+        <details class="rounded-lg border border-white/10 p-4" <?= !empty($old['seo_title']) || !empty($old['meta_description']) ? 'open' : '' ?>>
+            <summary class="cursor-pointer text-xs font-medium uppercase tracking-[0.22em] text-white">Como aparece no Google (opcional)</summary>
+            <div class="mt-3 grid gap-3">
+                <div>
+                    <label class="field-label" for="seo_title">Título no Google</label>
+                    <input id="seo_title" name="seo_title" maxlength="70" class="field" placeholder="Automático: Nome – Decant 5 ml e 10 ml | King Decants" value="<?= $v('seo_title') ?>">
+                </div>
+                <div>
+                    <label class="field-label" for="meta_description">Descrição no Google</label>
+                    <textarea id="meta_description" name="meta_description" rows="2" maxlength="170" class="field" placeholder="Automático: descrição curta + preço + envio"><?= $v('meta_description') ?></textarea>
+                    <p class="mt-1 text-[11px] text-ink-500">Até ~60 caracteres no título e ~155 na descrição. Perguntas frequentes deste produto: Admin → Perguntas frequentes.</p>
+                </div>
+            </div>
+        </details>
 
         <!-- Tamanhos e preços (variações) -->
         <div class="gold-divider"></div>

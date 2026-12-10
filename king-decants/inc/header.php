@@ -31,8 +31,15 @@ $navItems = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($pageTitle) ?></title>
-    <meta name="description" content="<?= e($metaDescription) ?>">
+    <?php
+    // SEO: páginas privadas (sacola, checkout, conta, pedido, login) não entram no Google.
+    $kdScript = basename($_SERVER['SCRIPT_NAME'] ?? '');
+    if (in_array($kdScript, ['cart.php', 'checkout.php', 'account.php', 'callback.php', 'wishlist.php'], true)
+        || str_contains($_SERVER['SCRIPT_NAME'] ?? '', '/auth/')) {
+        seo_page(['noindex' => true]);
+    }
+    echo seo_head($pageTitle, $metaDescription);
+    ?>
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <meta name="base-url" content="<?= e(base_path()) ?>">
     <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">

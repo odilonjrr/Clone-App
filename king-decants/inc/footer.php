@@ -19,8 +19,17 @@ if (strlen($currentPath) > 300) {
 </main>
 
 <!-- ======================= RODAPÉ ======================= -->
+<?php
+// Rodapé navegável (SEO): links para coleções e conteúdos ajudam o Google e as IAs a
+// descobrirem todas as páginas. Títulos das colunas em <p> (não são cabeçalhos da página).
+$ftCollections = collections();
+$ftPosts = array_slice(array_filter(blog_published(20), fn($p) => $p['type'] !== 'pergunta'), 0, 3);
+$ftEmail = trim((string) setting('seo_email', ''));
+$ftHours = trim((string) setting('seo_hours', 'Seg. a sex., 9h às 18h'));
+$ftWa = function_exists('whatsapp_link') ? whatsapp_link() : null;
+?>
 <footer class="mt-24 border-t border-gold-400/15">
-    <div class="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <div class="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-5 lg:px-8">
         <div class="space-y-4">
             <a href="<?= e(url('index.php')) ?>" class="inline-block" aria-label="King Decants e Perfumaria — início">
                 <picture>
@@ -30,24 +39,39 @@ if (strlen($currentPath) > 300) {
             </a>
             <p class="max-w-xs text-sm leading-relaxed text-ink-400">Fragrâncias icônicas em decants envasados com precisão. Luxo em cada gota.</p>
         </div>
-        <div>
-            <h4 class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Loja</h4>
+        <nav aria-label="Coleções">
+            <p class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Coleções</p>
             <ul class="space-y-2.5 text-sm text-ink-400">
+                <?php foreach ($ftCollections as $slug => $c): ?>
+                    <li><a class="hover:text-white" href="<?= e(url(collection_path($slug))) ?>"><?= e($c['label']) ?></a></li>
+                <?php endforeach; ?>
                 <li><a class="hover:text-white" href="<?= e(url('index.php#mais-vendidos')) ?>">Mais vendidos</a></li>
-                <li><a class="hover:text-white" href="<?= e(url('index.php#colecoes')) ?>">Coleções</a></li>
-                <li><a class="hover:text-white" href="<?= e(url('cart.php')) ?>">Sacola</a></li>
             </ul>
-        </div>
+        </nav>
+        <nav aria-label="Conteúdo">
+            <p class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Guia de perfumes</p>
+            <ul class="space-y-2.5 text-sm text-ink-400">
+                <li><a class="hover:text-white" href="<?= e(url(faq_path())) ?>">Perguntas frequentes</a></li>
+                <?php if ($ftPosts): ?>
+                    <li><a class="hover:text-white" href="<?= e(url(blog_path())) ?>">Blog</a></li>
+                    <?php foreach ($ftPosts as $fp): ?>
+                        <li><a class="hover:text-white" href="<?= e(url(blog_path($fp['slug']))) ?>"><?= e($fp['title']) ?></a></li>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </ul>
+        </nav>
         <div>
-            <h4 class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Atendimento</h4>
+            <p class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Atendimento</p>
             <ul class="space-y-2.5 text-sm text-ink-400">
                 <li><a class="hover:text-white" href="<?= e(url('account.php')) ?>">Minha conta</a></li>
-                <li>contato@seudominio.com.br</li>
-                <li>Seg. a sex., 9h às 18h</li>
+                <li><a class="hover:text-white" href="<?= e(url('cart.php')) ?>">Sacola</a></li>
+                <?php if ($ftWa): ?><li><a class="hover:text-white" href="<?= e($ftWa) ?>" target="_blank" rel="noopener">WhatsApp</a></li><?php endif; ?>
+                <?php if ($ftEmail !== ''): ?><li><a class="hover:text-white" href="mailto:<?= e($ftEmail) ?>"><?= e($ftEmail) ?></a></li><?php endif; ?>
+                <?php if ($ftHours !== ''): ?><li><?= e($ftHours) ?></li><?php endif; ?>
             </ul>
         </div>
         <div>
-            <h4 class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Pagamento seguro</h4>
+            <p class="mb-4 text-xs uppercase tracking-[0.22em] text-gold-400">Pagamento seguro</p>
             <div class="flex items-center gap-3 text-gold-400">
                 <?= icon('pix', 'h-6 w-6') ?><?= icon('card', 'h-6 w-6') ?><?= icon('shield', 'h-6 w-6') ?>
             </div>
@@ -55,7 +79,7 @@ if (strlen($currentPath) > 300) {
         </div>
     </div>
     <div class="gold-divider"></div>
-    <p class="py-6 text-center text-xs tracking-wider text-ink-500">© <?= date('Y') ?> King Decants. Todos os direitos reservados.</p>
+    <p class="py-6 text-center text-xs tracking-wider text-ink-500">© <?= date('Y') ?> King Decants e Perfumaria. Todos os direitos reservados.</p>
 </footer>
 
 <?php if (!current_user()): ?>

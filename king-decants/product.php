@@ -42,7 +42,12 @@ $productId = (int) $product['id'];
 // Decant envasado x perfume inteiro original (Admin -> Produtos -> Tipo do produto)
 $isDecant = (int) ($product['is_decant'] ?? 1) === 1;
 $kindWord = $isDecant ? 'decant' : 'perfume';
-$selfUrl = url('product.php?slug=' . urlencode($product['slug']));
+$selfUrl = url(product_path($product));
+// SEO: endereço antigo (product.php?slug= / ?id=) -> URL amigável /perfume/<slug> (301)
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && seo_clean_urls() && str_contains((string) ($_SERVER['REQUEST_URI'] ?? ''), 'product.php')) {
+    header('Location: ' . $selfUrl, true, 301);
+    exit;
+}
 $user = current_user();
 
 // ------------------------------------------------------------------ Avaliação (POST)
@@ -105,8 +110,53 @@ $rel = db()->prepare('SELECT * FROM products WHERE is_active = 1 AND id <> ? ORD
 $rel->execute([$productId]);
 $related = $rel->fetchAll();
 
-$pageTitle = $product['name'] . ' — King Decants';
-$metaDescription = $product['short_description'];
+// ------------------------------------------------------------------ SEO
+$kindLabel = $isDecant ? 'Decant' : 'Perfume';
+$sizesLabel = $variants ? implode(' e ', array_map(fn($v) => $v['label'], $variants)) : ($product['volume_ml'] ? (int) $product['volume_ml'] . ' ml' : '');
+$pageTitle = trim((string) ($product['seo_title'] ?? '')) ?: $product['name'] . ' – ' . $kindLabel . ($sizesLabel ? ' ' . $sizesLabel : '') . ' | King Decants';
+$metaDescription = trim((string) ($product['meta_description'] ?? ''))
+    ?: rtrim((string) $product['short_description'], '. ') . '. ' . $kindLabel . ' a partir de ' . money(product_variant_count($productId) ? (float) min(array_column($variants, 'price') ?: [$displayPrice]) : $displayPrice) . ', com envio para todo o Brasil.';
+$productFaqs = faqs_for('product:' . $productId) ?: faqs_for('product');
+seo_page([
+    'title' => $pageTitle, 'description' => $metaDescription, 'canonical' => product_path($product),
+    'image' => $gallery[0] ?? null, 'type' => 'product',
+    'breadcrumbs' => array_values(array_filter([['Início', ''], $collectionLabel ? [$collectionLabel, collection_path($product['collection'])] : null, [$product['name'], product_path($product)]])),
+]);
+// Dados estruturados do produto: preço, disponibilidade, avaliações reais e perguntas
+$offerBase = ['priceCurrency' => 'BRL', 'itemCondition' => 'https://schema.org/NewCondition', 'url' => seo_abs($selfUrl),
+              'seller' => ['@id' => seo_abs(url('')) . '#loja']];
+$schemaProduct = [
+    '@context' => 'https://schema.org', '@type' => 'Product',
+    'name' => $product['name'] . ($isDecant ? ' (decant)' : ''),
+    'description' => trim(strip_tags((string) ($product['description'] ?: $product['short_description']))),
+    'sku' => $product['sku'],
+    'image' => array_map('seo_abs', array_slice($gallery, 0, 6)),
+    'category' => $collectionLabel ? 'Perfumes ' . $collectionLabel : 'Perfumes',
+];
+$activeVariants = array_values(array_filter($variants, fn($v) => (int) ($v['is_active'] ?? 1) === 1));
+if (count($activeVariants) > 1) {
+    $prices = array_map(fn($v) => (float) $v['price'], $activeVariants);
+    $schemaProduct['offers'] = $offerBase + [
+        '@type' => 'AggregateOffer', 'lowPrice' => number_format(min($prices), 2, '.', ''), 'highPrice' => number_format(max($prices), 2, '.', ''),
+        'offerCount' => count($activeVariants),
+        'availability' => array_sum(array_map(fn($v) => (int) $v['stock'], $activeVariants)) > 0 && !partner_known_out($product) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    ];
+} else {
+    $schemaProduct['offers'] = $offerBase + [
+        '@type' => 'Offer', 'price' => number_format($displayPrice, 2, '.', ''),
+        'availability' => $inStock && !partner_known_out($product) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    ];
+}
+if ($rating['count'] > 0) {
+    $schemaProduct['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => round($rating['avg'], 1), 'reviewCount' => (int) $rating['count'], 'bestRating' => 5, 'worstRating' => 1];
+    $schemaProduct['review'] = array_map(fn($rv) => array_filter([
+        '@type' => 'Review', 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => (int) $rv['rating'], 'bestRating' => 5],
+        'author' => ['@type' => 'Person', 'name' => explode(' ', trim($rv['name']))[0]],
+        'datePublished' => substr((string) $rv['created_at'], 0, 10), 'reviewBody' => $rv['comment'] ?: null,
+    ]), array_slice($reviews, 0, 5));
+}
+jsonld_add($schemaProduct);
+seo_faq_schema($productFaqs);
 $activeNav = 'descobrir';
 require __DIR__ . '/inc/header.php';
 ?>
@@ -115,7 +165,7 @@ require __DIR__ . '/inc/header.php';
     <nav class="mb-6 text-[11px] uppercase tracking-[0.2em] text-ink-500" aria-label="Breadcrumb">
         <a href="<?= e(url('index.php')) ?>" class="hover:text-gold-300">Início</a>
         <span class="mx-2 text-gold-600">/</span>
-        <a href="<?= e(url('index.php?colecao=' . $product['collection'] . '#mais-vendidos')) ?>" class="hover:text-gold-300"><?= e($collectionLabel) ?></a>
+        <a href="<?= e(url(collection_path($product['collection']))) ?>" class="hover:text-gold-300"><?= e($collectionLabel) ?></a>
         <span class="mx-2 text-gold-600">/</span>
         <span class="text-ink-300"><?= e($product['name']) ?></span>
     </nav>
@@ -142,7 +192,7 @@ require __DIR__ . '/inc/header.php';
         <div class="relative order-1 lg:order-2">
             <div class="product-stage skeleton relative overflow-hidden rounded-2xl border border-white/10">
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,.28),transparent_65%)]"></div>
-                <img id="gallery-main" data-skeleton src="<?= e($gallery[0]) ?>" alt="<?= e($product['name']) ?>"
+                <img id="gallery-main" data-skeleton src="<?= e($gallery[0]) ?>" alt="<?= e($product['name'] . ' — ' . mb_strtolower($kindLabel) . ' de perfume' . ($collectionLabel ? ' ' . mb_strtolower($collectionLabel) : '') . ' | King Decants') ?>"
                      class="relative aspect-[4/5] w-full object-cover transition-opacity duration-300"
                      onerror="this.onerror=null;this.src='<?= e(url('assets/img/product-placeholder.svg')) ?>'">
             </div>
@@ -307,6 +357,13 @@ require __DIR__ . '/inc/header.php';
         <?php endif; ?>
     </div>
 </section>
+
+<?php if ($productFaqs): ?>
+<div class="gold-divider mx-auto max-w-7xl"></div>
+<section class="mx-auto max-w-4xl px-5 py-14 lg:px-8">
+    <?= render_faq_block($productFaqs, 'Perguntas frequentes sobre este ' . $kindWord) ?>
+</section>
+<?php endif; ?>
 
 <?php if ($related): ?>
 <div class="gold-divider mx-auto max-w-7xl"></div>

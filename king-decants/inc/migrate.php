@@ -18,7 +18,7 @@
  * ---------------------------------------------------------------------------
  */
 
-const KD_SCHEMA_VERSION = 10;
+const KD_SCHEMA_VERSION = 11;
 
 function kd_schema_marker(): string
 {
@@ -240,6 +240,73 @@ function kd_ensure_schema(): void
     // ---------------- Versão 10: tipo do produto (decant envasado x perfume inteiro original)
     if (!$hasColumn('products', 'is_decant')) {
         $pdo->exec('ALTER TABLE products ADD COLUMN is_decant TINYINT(1) NOT NULL DEFAULT 1');
+    }
+
+    // ---------------- Versão 11: SEO e GEO (perguntas frequentes, blog, campos de SEO)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS faqs (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        scope VARCHAR(60) NOT NULL DEFAULT 'home',
+        question VARCHAR(255) NOT NULL,
+        answer TEXT NOT NULL,
+        sort_order INT NOT NULL DEFAULT 0,
+        is_active TINYINT(1) NOT NULL DEFAULT 1,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_faqs_scope (scope, is_active, sort_order)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS blog_posts (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        slug VARCHAR(160) NOT NULL,
+        type ENUM('pilar','cluster','pergunta') NOT NULL DEFAULT 'cluster',
+        parent_id INT UNSIGNED NULL,
+        title VARCHAR(200) NOT NULL,
+        seo_title VARCHAR(200) NULL,
+        meta_description VARCHAR(320) NULL,
+        takeaways TEXT NULL,
+        body MEDIUMTEXT NULL,
+        steps TEXT NULL,
+        cover_image VARCHAR(255) NULL,
+        cover_alt VARCHAR(200) NULL,
+        product_ids VARCHAR(255) NULL,
+        status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+        published_at DATETIME NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        UNIQUE KEY uq_blog_slug (slug),
+        KEY idx_blog_status (status, published_at)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    foreach (['seo_title' => 'VARCHAR(200) NULL', 'meta_description' => 'VARCHAR(320) NULL', 'h1' => 'VARCHAR(200) NULL', 'intro' => 'TEXT NULL'] as $col => $def) {
+        if (!$hasColumn('collections', $col)) {
+            $pdo->exec("ALTER TABLE collections ADD COLUMN {$col} {$def}");
+        }
+    }
+    foreach (['seo_title' => 'VARCHAR(200) NULL', 'meta_description' => 'VARCHAR(320) NULL'] as $col => $def) {
+        if (!$hasColumn('products', $col)) {
+            $pdo->exec("ALTER TABLE products ADD COLUMN {$col} {$def}");
+        }
+    }
+    require_once __DIR__ . '/seo_seed.php';
+    if ((int) $pdo->query('SELECT COUNT(*) FROM faqs')->fetchColumn() === 0) {
+        $ins = $pdo->prepare('INSERT INTO faqs (scope, question, answer, sort_order) VALUES (?, ?, ?, ?)');
+        foreach (seo_seed_faqs() as $i => [$scope, $q, $a]) {
+            $ins->execute([$scope, $q, $a, $i]);
+        }
+    }
+    $upc = $pdo->prepare("UPDATE collections SET seo_title = COALESCE(seo_title, ?), meta_description = COALESCE(meta_description, ?),
+                          h1 = COALESCE(h1, ?), intro = COALESCE(intro, ?) WHERE slug = ?");
+    foreach (seo_seed_collections() as $slug => [$t, $m, $h, $intro]) {
+        $upc->execute([$t, $m, $h, $intro, $slug]);
+    }
+    if ((int) $pdo->query('SELECT COUNT(*) FROM blog_posts')->fetchColumn() === 0) {
+        $ins = $pdo->prepare('INSERT INTO blog_posts (slug, type, parent_id, title, meta_description, takeaways, body, steps, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'draft\')');
+        $faqIns = $pdo->prepare('INSERT INTO faqs (scope, question, answer, sort_order) VALUES (?, ?, ?, ?)');
+        $ids = [];
+        foreach (seo_seed_posts() as $p) {
+            $ins->execute([$p['slug'], $p['type'], $p['parent'] ? ($ids[$p['parent']] ?? null) : null, $p['title'], $p['meta'], $p['takeaways'], $p['body'], $p['steps'] ?: null]);
+            $ids[$p['slug']] = (int) $pdo->lastInsertId();
+            foreach ($p['faq'] as $i => [$q, $a]) {
+                $faqIns->execute(['post:' . $ids[$p['slug']], $q, $a, $i]);
+            }
+        }
     }
 
     @file_put_contents($marker, (string) KD_SCHEMA_VERSION, LOCK_EX);

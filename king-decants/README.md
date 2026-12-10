@@ -451,3 +451,13 @@ Dica: em hospedagem compartilhada, se o `session.save_path` for compartilhado, o
 - O frete é ilustrativo.
 - O estorno de valores é feito no painel do Mercado Pago (o cancelamento no admin só ajusta o status e o estoque).
 - Os valores de teste do Mercado Pago (cartões, CPFs, comportamento do PIX em sandbox) podem mudar: confirme sempre na documentação oficial antes de testar.
+
+## SEO e GEO (Google, Bing e IAs) — v30
+
+- **Admin → Google e IAs**: nome/especialidade, título e descrição da home, códigos de verificação do Google Search Console e do Bing, dados da empresa (rodapé + Schema), redes sociais, link do Perfil de Empresa no Google, URLs amigáveis e IndexNow. Inclui o passo a passo do Perfil de Empresa, Search Console e Bing.
+- **Admin → Perguntas frequentes**: perguntas por lugar (home, todos os produtos, um produto, uma coleção, um artigo). Viram bloco visível + Schema FAQPage.
+- **Admin → Blog**: artigos Pilar → Cluster → Pergunta, com resumo rápido, índice automático, passo a passo (HowTo), perguntas, capa com ALT e produtos na chamada de compra. Os 5 artigos iniciais entram como **rascunho** — revise e publique.
+- **Coleções e produtos**: campos de título/descrição no Google; coleções têm H1 e texto de introdução.
+- **Páginas novas**: `/colecao/<slug>`, `/perguntas-frequentes`, `/blog`, `/blog/<slug>`, `/perfume/<slug>` (endereços antigos redirecionam com 301).
+- **Arquivos para robôs**: `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/feed` e a chave do IndexNow (`/<chave>.txt`).
+- Se a hospedagem não tiver `mod_rewrite`, desligue "URLs amigáveis" em Admin → Google e IAs.

@@ -10,7 +10,7 @@
  */
 $index = $index ?? 0;
 $inStock = (int) $product['stock'] > 0;
-$productUrl = url('product.php?slug=' . urlencode($product['slug']));
+$productUrl = url(product_path($product));
 ?>
 <article class="card-lux group reveal flex flex-col overflow-hidden" style="transition-delay: <?= (int) $index * 90 ?>ms">
     <a href="<?= e($productUrl) ?>" class="skeleton relative block aspect-[4/5] overflow-hidden">

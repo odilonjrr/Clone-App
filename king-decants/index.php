@@ -20,6 +20,11 @@ $allCollections = collections();
 if (!isset($allCollections[$collection])) {
     $collection = '';
 }
+// SEO: o filtro antigo ?colecao= virou página própria (/colecao/<slug>) — redireciona (301).
+if ($collection !== '' && $q === '') {
+    header('Location: ' . url(collection_path($collection)), true, 301);
+    exit;
+}
 
 // Monta a consulta com prepared statements (filtros são sempre parâmetros).
 $where = ['p.is_active = 1'];
@@ -45,7 +50,22 @@ $stmt->execute($params);
 $products = $stmt->fetchAll();
 
 $isFiltered = $q !== '' || $collection !== '';
-$pageTitle = 'King Decants — Luxo em cada gota';
+$pageTitle = seo_cfg('seo_home_title');
+$homeFaqs = faqs_for('home');
+$homePosts = array_slice(blog_published(12), 0, 3);
+seo_page([
+    'title'       => seo_cfg('seo_home_title'),
+    'description' => seo_cfg('seo_home_desc'),
+    'canonical'   => '',
+    'noindex'     => $q !== '', // resultados de busca interna não entram no Google
+]);
+seo_faq_schema($homeFaqs);
+// Lista de produtos da vitrine (ajuda o Google e as IAs a entenderem o catálogo)
+if ($q === '' && $products) {
+    jsonld_add(['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Mais vendidos',
+        'itemListElement' => array_map(fn($i, $p) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => seo_abs(url(product_path($p))), 'name' => $p['name']],
+            array_keys($products), $products)]);
+}
 $activeNav = 'inicio';
 require __DIR__ . '/inc/header.php';
 ?>
@@ -57,11 +77,12 @@ require __DIR__ . '/inc/header.php';
 $heroVideo = setting('hero_mode', 'video') === 'video' && is_file(__DIR__ . '/assets/video/hero-scroll.mp4');
 ob_start(); ?>
         <div class="relative z-10 order-2 text-center lg:order-1 lg:text-left">
-            <p class="eyebrow animate-fade-up">Decants de alta perfumaria</p>
-            <h1 class="mt-3 font-serif text-5xl lg:mt-6 font-normal leading-[1.02] text-white animate-fade-up sm:text-6xl xl:text-7xl" style="animation-delay:.1s">
+            <!-- SEO: título principal da página (H1) com a palavra-chave; o slogan abaixo é só visual -->
+            <h1 class="eyebrow animate-fade-up">Decants de alta perfumaria</h1>
+            <p class="mt-3 font-serif text-5xl lg:mt-6 font-normal leading-[1.02] text-white animate-fade-up sm:text-6xl xl:text-7xl" style="animation-delay:.1s">
                 Criado para<br>
                 <em class="font-light text-gold-gradient">marcar presença.</em>
-            </h1>
+            </p>
             <div class="mx-auto mt-5 h-px w-16 bg-gold-400/60 lg:mx-0 lg:mt-8"></div>
             <p class="mt-5 text-lg lg:mt-8 font-light tracking-wide text-ink-300 animate-fade-up" style="animation-delay:.2s">Luxo em cada gota.</p>
             <div class="mt-7 flex flex-col items-center gap-4 animate-fade-up lg:mt-10 sm:flex-row sm:justify-center lg:justify-start" style="animation-delay:.3s">
@@ -129,10 +150,10 @@ ob_start(); ?>
         </div>
         <div class="grid grid-cols-3 gap-y-8 sm:grid-cols-5">
             <?php foreach ($allCollections as $slug => $c): ?>
-                <a href="<?= e(url('index.php?colecao=' . $slug . '#mais-vendidos')) ?>" class="group flex flex-col items-center gap-3 text-center">
+                <a href="<?= e(url(collection_path($slug))) ?>" class="group flex flex-col items-center gap-3 text-center">
                     <span class="collection-ring has-art <?= $collection === $slug ? 'is-active' : '' ?>">
                         <?php if ($colImg = collection_image_url($slug, $c)): ?>
-                            <img src="<?= e($colImg) ?>" alt="" width="120" height="120" loading="lazy">
+                            <img src="<?= e($colImg) ?>" alt="Coleção <?= e($c['label']) ?> de decants de perfume" width="120" height="120" loading="lazy">
                         <?php else: ?><?= icon($c['icon'], 'h-9 w-9') ?><?php endif; ?>
                     </span>
                     <span class="text-[15px] <?= $collection === $slug ? 'text-gold-300' : 'text-ink-100 group-hover:text-white' ?>"><?= e($c['label']) ?></span>
@@ -222,5 +243,34 @@ ob_start(); ?>
         </p>
     </div>
 </section>
+
+<?php if ($homePosts): ?>
+<!-- ======================= GUIA DE PERFUMES (BLOG) ======================= -->
+<section id="guia" class="mx-auto max-w-7xl scroll-mt-24 px-5 pt-20 lg:px-8">
+    <div class="mb-6 flex items-center justify-between gap-4">
+        <h2 class="text-sm font-medium uppercase tracking-[0.22em] text-white">Guia de perfumes</h2>
+        <a href="<?= e(url(blog_path())) ?>" class="group inline-flex items-center gap-1 text-sm text-ink-200 hover:text-gold-300">
+            Ver todos <?= icon('chevron', 'h-4 w-4 transition-transform group-hover:translate-x-0.5') ?>
+        </a>
+    </div>
+    <div class="grid gap-5 md:grid-cols-3">
+        <?php foreach ($homePosts as $hp): ?>
+            <a href="<?= e(url(blog_path($hp['slug']))) ?>" class="panel group block p-6 transition-colors hover:border-gold-400/40">
+                <p class="eyebrow"><?= e(blog_type_label($hp['type'])) ?></p>
+                <h3 class="mt-3 font-serif text-2xl leading-snug text-white group-hover:text-gold-200"><?= e($hp['title']) ?></h3>
+                <p class="mt-3 text-sm leading-relaxed text-ink-400"><?= e(mb_strimwidth((string) $hp['meta_description'], 0, 150, '…')) ?></p>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
+<?php if ($homeFaqs): ?>
+<!-- ======================= PERGUNTAS FREQUENTES ======================= -->
+<section class="mx-auto max-w-4xl px-5 pt-20 lg:px-8">
+    <?= render_faq_block($homeFaqs) ?>
+    <a href="<?= e(url(faq_path())) ?>" class="mt-6 inline-flex items-center gap-1 text-sm text-ink-200 hover:text-gold-300">Ver todas as perguntas <?= icon('chevron', 'h-4 w-4') ?></a>
+</section>
+<?php endif; ?>
 
 <?php require __DIR__ . '/inc/footer.php'; ?>

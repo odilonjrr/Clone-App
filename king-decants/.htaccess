@@ -20,6 +20,21 @@ DirectoryIndex index.php
 
     # --- Bloqueia pastas internas e dependências ---
     RewriteRule ^(inc|storage|tools|vendor)(/|$) - [F,L]
+
+    # --- URLs amigáveis (SEO): /perfume/<slug>, /colecao/<slug>, /blog, /blog/<slug> ---
+    RewriteRule ^perfume/([a-z0-9-]+)/?$ product.php?slug=$1 [L,QSA]
+    RewriteRule ^colecao/([a-z0-9-]+)/?$ collection.php?slug=$1 [L,QSA]
+    RewriteRule ^blog/?$ blog.php [L,QSA]
+    RewriteRule ^blog/([a-z0-9-]+)/?$ post.php?slug=$1 [L,QSA]
+    RewriteRule ^perguntas-frequentes/?$ faq.php [L,QSA]
+
+    # --- Arquivos para robôs e IAs (gerados pelo PHP) ---
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+    RewriteRule ^robots\.txt$ robots.php [L]
+    RewriteRule ^llms\.txt$ llms.php [L]
+    RewriteRule ^feed/?$ feed.php [L]
+    # Chave de verificação do IndexNow (Bing): /<chave de 32 caracteres>.txt
+    RewriteRule ^([a-f0-9]{32})\.txt$ indexnow-key.php?k=$1 [L]
 </IfModule>
 
 # --- Bloqueia arquivos sensíveis (schema, composer, dotfiles, logs, markdown) ---

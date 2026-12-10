@@ -201,14 +201,14 @@ $firstName = explode(' ', trim($user['name']))[0];
                 <div class="grid gap-4 sm:grid-cols-2">
                     <?php foreach ($favorites as $p): ?>
                         <div class="account-card !items-stretch">
-                            <a href="<?= e(url('product.php?slug=' . urlencode($p['slug']))) ?>" class="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-ink-900"><?= product_img($p, 'h-full w-full object-cover') ?></a>
+                            <a href="<?= e(url(product_path($p))) ?>" class="h-28 w-24 shrink-0 overflow-hidden rounded-lg bg-ink-900"><?= product_img($p, 'h-full w-full object-cover') ?></a>
                             <div class="flex min-w-0 flex-1 flex-col">
-                                <a href="<?= e(url('product.php?slug=' . urlencode($p['slug']))) ?>" class="truncate font-serif text-xl text-white hover:text-gold-300"><?= e($p['name']) ?></a>
+                                <a href="<?= e(url(product_path($p))) ?>" class="truncate font-serif text-xl text-white hover:text-gold-300"><?= e($p['name']) ?></a>
                                 <span class="text-sm text-ink-400"><?= e($p['concentration'] ?: $p['tagline']) ?></span>
                                 <span class="mt-1 text-gold-300"><?= product_price_label($p) ?></span>
                                 <div class="mt-auto flex items-center gap-4 pt-2">
                                     <?php if (product_variant_count((int) $p['id']) > 0): ?>
-                                        <a href="<?= e(url('product.php?slug=' . urlencode($p['slug']))) ?>" class="btn-gold btn-sm">Escolher tamanho</a>
+                                        <a href="<?= e(url(product_path($p))) ?>" class="btn-gold btn-sm">Escolher tamanho</a>
                                     <?php else: ?>
                                     <form action="<?= e(url('cart.php')) ?>" method="post" data-add-to-cart>
                                         <?= csrf_field() ?>

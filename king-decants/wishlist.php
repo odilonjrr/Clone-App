@@ -43,4 +43,4 @@ if (wants_json()) {
     json_response(['ok' => true, 'in_wishlist' => $in, 'message' => $message]);
 }
 flash('success', $message);
-redirect(($_POST['back'] ?? '') === 'account' ? url('account.php?secao=favoritos') : url('product.php?slug=' . urlencode($product['slug'])));
+redirect(($_POST['back'] ?? '') === 'account' ? url('account.php?secao=favoritos') : url(product_path($product)));

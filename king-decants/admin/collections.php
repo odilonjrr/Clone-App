@@ -131,9 +131,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $next = (int) db()->query('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM collections')->fetchColumn();
             db()->prepare('INSERT INTO collections (slug, label, icon, image, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?)')
                 ->execute([$slug, $label, $icon, $newImage, $next, $isActive]);
-            admin_log('collection_create', 'collection', (int) db()->lastInsertId(), $slug);
+            $id = (int) db()->lastInsertId();
+            admin_log('collection_create', 'collection', $id, $slug);
             flash('success', "Coleção \"{$label}\" criada. Agora escolha-a no cadastro dos produtos.");
         }
+        // Textos de SEO da página da coleção (/colecao/<slug>)
+        $cid = $id;
+        $seo = [];
+        foreach (['seo_title' => 70, 'meta_description' => 170, 'h1' => 120] as $k => $max) {
+            $v = clean_string($_POST[$k] ?? '', $max);
+            $seo[] = $v === '' ? null : $v;
+        }
+        $introTxt = trim(str_replace("\r", '', (string) ($_POST['intro'] ?? '')));
+        $seo[] = $introTxt === '' ? null : mb_substr($introTxt, 0, 3000);
+        $seo[] = $cid;
+        db()->prepare('UPDATE collections SET seo_title = ?, meta_description = ?, h1 = ?, intro = ? WHERE id = ?')->execute($seo);
+        indexnow_ping([collection_path($slug)]);
         redirect(url('admin/collections.php'));
     }
 }
@@ -151,6 +164,10 @@ $f = [
     'slug'      => $_POST['slug'] ?? ($edit['slug'] ?? ''),
     'icon'      => $_POST['icon'] ?? ($edit['icon'] ?? 'crown'),
     'is_active' => $_POST ? isset($_POST['is_active']) : (int) ($edit['is_active'] ?? 1) === 1,
+    'seo_title' => $_POST['seo_title'] ?? ($edit['seo_title'] ?? ''),
+    'meta_description' => $_POST['meta_description'] ?? ($edit['meta_description'] ?? ''),
+    'h1'        => $_POST['h1'] ?? ($edit['h1'] ?? ''),
+    'intro'     => $_POST['intro'] ?? ($edit['intro'] ?? ''),
 ];
 $err = fn(string $k) => isset($errors[$k]) ? '<p class="field-error">' . e($errors[$k]) . '</p>' : '';
 $inv = fn(string $k) => isset($errors[$k]) ? ' is-invalid' : '';
@@ -180,7 +197,7 @@ require dirname(__DIR__) . '/inc/admin_header.php';
             <label class="field-label" for="slug">Endereço na loja</label>
             <input id="slug" name="slug" maxlength="30" class="field<?= $inv('slug') ?>" placeholder="gerado pelo nome (ex.: oriental)" value="<?= e($f['slug']) ?>">
             <?= $err('slug') ?>
-            <p class="mt-1 text-[11px] text-ink-500">Aparece no link: index.php?colecao=<strong><?= e($f['slug'] ?: 'oriental') ?></strong></p>
+            <p class="mt-1 text-[11px] text-ink-500">Aparece no link: <?= e(seo_clean_urls() ? 'colecao/' : 'collection.php?slug=') ?><strong><?= e($f['slug'] ?: 'oriental') ?></strong></p>
         </div>
         <div>
             <label class="field-label" for="image">Imagem do círculo</label>
@@ -203,6 +220,29 @@ require dirname(__DIR__) . '/inc/admin_header.php';
                 <?php endforeach; ?>
             </select>
         </div>
+        <details class="rounded-lg border border-white/10 p-4">
+            <summary class="cursor-pointer text-xs font-medium uppercase tracking-[0.18em] text-gold-300">Página da coleção (SEO)</summary>
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label class="field-label" for="h1">Título principal da página (H1)</label>
+                    <input id="h1" name="h1" maxlength="120" class="field" placeholder="Ex.: Perfumes florais importados em decant" value="<?= e($f['h1']) ?>">
+                </div>
+                <div>
+                    <label class="field-label" for="intro">Texto de introdução</label>
+                    <textarea id="intro" name="intro" rows="5" class="field" placeholder="2 ou 3 parágrafos explicando a coleção, para quem é e quando usar."><?= e($f['intro']) ?></textarea>
+                    <p class="mt-1 text-[11px] text-ink-500">Linha em branco separa parágrafos. Aceita **negrito** e [link](colecao:fresco).</p>
+                </div>
+                <div>
+                    <label class="field-label" for="seo_title">Título no Google</label>
+                    <input id="seo_title" name="seo_title" maxlength="70" class="field" placeholder="Até ~60 caracteres" value="<?= e($f['seo_title']) ?>">
+                </div>
+                <div>
+                    <label class="field-label" for="meta_description">Descrição no Google</label>
+                    <textarea id="meta_description" name="meta_description" rows="3" maxlength="170" class="field" placeholder="Até ~155 caracteres"><?= e($f['meta_description']) ?></textarea>
+                </div>
+                <p class="text-[11px] text-ink-500">Em branco = texto automático. Perguntas frequentes desta coleção: Admin → Perguntas frequentes.</p>
+            </div>
+        </details>
         <label class="flex items-center gap-3 text-sm text-ink-200">
             <input type="checkbox" name="is_active" value="1" class="accent-[#d4af37]" <?= $f['is_active'] ? 'checked' : '' ?>> Mostrar na loja
         </label>
