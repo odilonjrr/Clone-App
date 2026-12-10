@@ -10,3 +10,6 @@
 
 # Marcador da versão do banco (gerado automaticamente)
 /storage/schema-version.txt
+
+# Pacotes de deploy gerados localmente
+/king-decants-hostinger-*.zip
