@@ -310,7 +310,7 @@ if ($preview['coupon_error'] && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     flash('error', 'Cupom removido: ' . $preview['coupon_error']);
 }
 
-$pageTitle = 'Finalizar compra — King Decants';
+$pageTitle = 'Finalizar compra — King Decants e Perfumaria';
 require __DIR__ . '/inc/header.php';
 ?>
 

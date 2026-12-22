@@ -66,7 +66,7 @@ $cfg = fn(string $k) => e($_POST[$k] ?? seo_cfg($k));
 $err = fn(string $k) => isset($errors[$k]) ? '<p class="field-error">' . e($errors[$k]) . '</p>' : '';
 $siteUrl = seo_abs(url(''));
 $isHttps = str_starts_with($siteUrl, 'https://');
-$gbpName = seo_cfg('seo_site_name') !== '' ? 'King Decants - ' . seo_cfg('seo_specialty') : '';
+$gbpName = seo_cfg('seo_site_name') . ' - ' . seo_cfg('seo_specialty');
 $gbpDesc = 'A King Decants e Perfumaria é especialista em decants de perfumes importados: pequenas porções de 5 ml e 10 ml envasadas a partir do frasco original, para você experimentar fragrâncias de alta perfumaria antes de investir no frasco inteiro. Trabalhamos com perfumes florais, amadeirados, frescos e noturnos, além da linha Assinatura King. Cada decant é preparado com cuidado, em frasco com atomizador, e enviado para todo o Brasil. Atendimento pelo WhatsApp para ajudar você a escolher a fragrância ideal para o dia a dia, para a noite ou para presentear. Compre pelo site com pagamento seguro e acompanhe seu pedido online.';
 $counts = [
     'faqs' => (int) db()->query('SELECT COUNT(*) FROM faqs WHERE is_active = 1')->fetchColumn(),

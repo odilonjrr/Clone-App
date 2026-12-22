@@ -33,7 +33,7 @@ foreach ($posts as $p) {
     }
 }
 
-$pageTitle = 'Blog de perfumes: guias e dicas sobre decants | King Decants';
+$pageTitle = 'Blog de perfumes: guias e dicas sobre decants | King Decants e Perfumaria';
 seo_page([
     'title' => $pageTitle,
     'description' => 'Guias e respostas sobre perfumes e decants: famílias olfativas, concentrações, rendimento, conservação e como escolher a fragrância certa.',
@@ -42,7 +42,7 @@ seo_page([
     'breadcrumbs' => [['Início', ''], ['Blog', blog_path()]],
 ]);
 if ($posts) {
-    jsonld_add(['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => 'Blog King Decants', 'url' => seo_abs(url(blog_path())),
+    jsonld_add(['@context' => 'https://schema.org', '@type' => 'Blog', 'name' => 'Blog King Decants e Perfumaria', 'url' => seo_abs(url(blog_path())),
         'publisher' => ['@id' => seo_abs(url('')) . '#loja'],
         'blogPost' => array_map(fn($p) => ['@type' => 'BlogPosting', 'headline' => $p['title'], 'url' => seo_abs(url(blog_path($p['slug'])))], array_slice($posts, 0, 20))]);
 }
@@ -64,7 +64,7 @@ $card = function (array $p, bool $big = false): string {
         <span class="text-ink-300">Blog</span>
     </nav>
     <p class="eyebrow">Guia de perfumes</p>
-    <h1 class="mt-3 font-serif text-4xl leading-tight text-white sm:text-5xl">Blog King Decants: guias sobre perfumes e decants</h1>
+    <h1 class="mt-3 font-serif text-4xl leading-tight text-white sm:text-5xl">Blog King Decants e Perfumaria: guias sobre perfumes e decants</h1>
     <p class="mt-5 max-w-2xl leading-relaxed text-ink-300">Aprenda a escolher, usar e conservar suas fragrâncias, com respostas diretas para as dúvidas mais comuns.</p>
 
     <?php if (!$posts): ?>

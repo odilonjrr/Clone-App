@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             [$subject, $html] = mail_order_message($kind, $sample);
             $subject = '[TESTE] ' . $subject;
         } else {
-            $subject = 'Teste de e-mail — King Decants';
+            $subject = 'Teste de e-mail — King Decants e Perfumaria';
             $html = mail_layout('Tudo certo!', mail_p('Se você recebeu esta mensagem, os e-mails automáticos da loja estão funcionando.')
                 . mail_p('<span style="color:#8f8b83;font-size:13px">Enviado em ' . date('d/m/Y H:i') . ' · modo ' . e(MAIL_DRIVER) . '</span>'));
         }
@@ -147,7 +147,7 @@ require dirname(__DIR__) . '/inc/admin_header.php';
             </ol>
 <pre class="mt-3 overflow-x-auto rounded-md border border-gold-400/20 bg-ink-950 p-4 font-mono text-xs text-ink-200">define('MAIL_DRIVER', 'smtp');
 define('MAIL_FROM', 'contato@seudominio.com.br');
-define('MAIL_FROM_NAME', 'King Decants');
+define('MAIL_FROM_NAME', 'King Decants e Perfumaria');
 define('SMTP_HOST', 'smtp.hostinger.com');
 define('SMTP_PORT', 465);
 define('SMTP_SECURE', 'ssl');

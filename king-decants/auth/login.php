@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Entrar — King Decants';
+$pageTitle = 'Entrar — King Decants e Perfumaria';
 require dirname(__DIR__) . '/inc/header.php';
 ?>
 <section class="mx-auto max-w-md px-5 py-20">

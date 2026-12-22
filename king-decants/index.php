@@ -97,7 +97,7 @@ ob_start(); ?>
     <div class="hero-scrub-stage">
         <!-- Vídeo: 720 px no celular, 1140 px no computador; sem som; avançado pelo scroll (assets/js/app.js) -->
         <video class="hero-scrub-video" muted playsinline preload="auto" poster="<?= e(asset('img/hero-video-poster.webp')) ?>"
-               aria-label="Frasco King Decants envolto em ouro líquido" data-src-mobile="<?= e(asset('video/hero-scroll-720.mp4')) ?>" data-src-desktop="<?= e(asset('video/hero-scroll.mp4')) ?>"></video>
+               aria-label="Frasco King Decants e Perfumaria envolto em ouro líquido" data-src-mobile="<?= e(asset('video/hero-scroll-720.mp4')) ?>" data-src-desktop="<?= e(asset('video/hero-scroll.mp4')) ?>"></video>
         <div class="hero-scrub-shade pointer-events-none absolute inset-0"></div>
         <div class="relative mx-auto flex h-full max-w-7xl items-end px-5 pb-8 lg:items-center lg:px-8 lg:pb-0">
             <div class="w-full lg:max-w-[46%]">
@@ -238,7 +238,7 @@ ob_start(); ?>
         <p class="eyebrow mt-6">A marca</p>
         <h2 class="mt-5 font-serif text-4xl leading-tight text-white sm:text-5xl">A realeza está nos <em class="text-gold-gradient">detalhes.</em></h2>
         <p class="mx-auto mt-6 max-w-xl leading-relaxed text-ink-400">
-            A King Decants nasceu para tornar a alta perfumaria acessível sem abrir mão do ritual. Cada decant é envasado à mão,
+            A King Decants e Perfumaria nasceu para tornar a alta perfumaria acessível sem abrir mão do ritual. Cada decant é envasado à mão,
             identificado por lote e embalado como um presente — para que você descubra sua assinatura olfativa com confiança.
         </p>
     </div>

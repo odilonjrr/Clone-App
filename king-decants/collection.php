@@ -20,7 +20,7 @@ if ($col) {
 }
 if (!$col) {
     http_response_code(404);
-    $pageTitle = 'Coleção não encontrada — King Decants';
+    $pageTitle = 'Coleção não encontrada — King Decants e Perfumaria';
     seo_page(['noindex' => true]);
     require __DIR__ . '/inc/header.php';
     echo '<section class="mx-auto max-w-xl px-5 py-32 text-center"><p class="eyebrow">404</p><h1 class="mt-4 font-serif text-4xl text-white">Coleção não encontrada</h1><a class="btn-gold mt-8" href="' . e(url('index.php#colecoes')) . '">Ver coleções</a></section>';
@@ -49,8 +49,8 @@ $faqs = faqs_for('collection:' . $slug);
 // Guias do blog que citam esta coleção (links internos: blog <-> página de conversão)
 $guides = array_values(array_filter(blog_published(50), fn($p) => str_contains((string) $p['body'], 'colecao:' . $slug)));
 
-$pageTitle = trim((string) ($row['seo_title'] ?? '')) ?: $h1 . ' | King Decants';
-$metaDescription = trim((string) ($row['meta_description'] ?? '')) ?: ($intro !== '' ? mb_strimwidth(strip_tags($intro), 0, 155, '…') : $h1 . ' na King Decants. Envio para todo o Brasil.');
+$pageTitle = trim((string) ($row['seo_title'] ?? '')) ?: $h1 . ' | King Decants e Perfumaria';
+$metaDescription = trim((string) ($row['meta_description'] ?? '')) ?: ($intro !== '' ? mb_strimwidth(strip_tags($intro), 0, 155, '…') : $h1 . ' na King Decants e Perfumaria. Envio para todo o Brasil.');
 seo_page([
     'title' => $pageTitle, 'description' => $metaDescription, 'canonical' => collection_path($slug),
     'image' => $products ? product_image_src((string) $products[0]['image_url']) : null,

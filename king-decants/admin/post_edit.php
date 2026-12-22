@@ -238,7 +238,7 @@ require dirname(__DIR__) . '/inc/admin_header.php';
         </section>
         <section class="panel space-y-4 p-6">
             <h2 class="text-xs font-medium uppercase tracking-[0.22em] text-white">Google</h2>
-            <div><label class="field-label" for="seo_title">Título no Google</label><input id="seo_title" name="seo_title" maxlength="70" class="field" placeholder="Automático: título | King Decants" value="<?= $v('seo_title') ?>"></div>
+            <div><label class="field-label" for="seo_title">Título no Google</label><input id="seo_title" name="seo_title" maxlength="70" class="field" placeholder="Automático: título | King Decants e Perfumaria" value="<?= $v('seo_title') ?>"></div>
             <div><label class="field-label" for="meta_description">Descrição no Google</label><textarea id="meta_description" name="meta_description" rows="3" maxlength="170" class="field"><?= $v('meta_description') ?></textarea></div>
         </section>
         <section class="panel space-y-4 p-6">

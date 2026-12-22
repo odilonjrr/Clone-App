@@ -18,7 +18,7 @@ $post = blog_post_by_slug($slug, true);
 $isPreview = $post && $post['status'] !== 'published' && $previewKey !== '' && hash_equals(blog_preview_token($post['slug']), $previewKey);
 if (!$post || ($post['status'] !== 'published' && !$isPreview)) {
     http_response_code(404);
-    $pageTitle = 'Artigo não encontrado — King Decants';
+    $pageTitle = 'Artigo não encontrado — King Decants e Perfumaria';
     seo_page(['noindex' => true]);
     require __DIR__ . '/inc/header.php';
     echo '<section class="mx-auto max-w-xl px-5 py-32 text-center"><p class="eyebrow">404</p><h1 class="mt-4 font-serif text-4xl text-white">Artigo não encontrado</h1><a class="btn-gold mt-8" href="' . e(url(blog_path())) . '">Ver o blog</a></section>';
@@ -81,7 +81,7 @@ if ($parent) {
     $crumbs[] = [$parent['title'], blog_path($parent['slug'])];
 }
 $crumbs[] = [$post['title'], blog_path($post['slug'])];
-$pageTitle = trim((string) $post['seo_title']) ?: $post['title'] . ' | King Decants';
+$pageTitle = trim((string) $post['seo_title']) ?: $post['title'] . ' | King Decants e Perfumaria';
 seo_page([
     'title' => $pageTitle,
     'description' => $post['meta_description'] ?: ($takeaways[0] ?? $post['title']),

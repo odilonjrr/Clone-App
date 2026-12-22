@@ -636,7 +636,7 @@ function product_img(array $product, string $class = ''): string
     return sprintf(
         '<img src="%s" alt="%s" loading="lazy" class="%s" onerror="this.onerror=null;this.src=\'%s\'">',
         e(product_image_src((string) $product['image_url'])),
-        e($product['name'] . ((int) ($product['is_decant'] ?? 1) === 1 ? ' — decant de perfume' : ' — perfume') . ' | King Decants'),
+        e($product['name'] . ((int) ($product['is_decant'] ?? 1) === 1 ? ' — decant de perfume' : ' — perfume') . ' | King Decants e Perfumaria'),
         e($class),
         e($fallback)
     );

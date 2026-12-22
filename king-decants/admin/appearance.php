@@ -191,7 +191,7 @@ require dirname(__DIR__) . '/inc/admin_header.php';
         </div>
         <div>
             <label class="field-label" for="whatsapp_message">Mensagem inicial (opcional)</label>
-            <input id="whatsapp_message" name="whatsapp_message" maxlength="300" class="field" placeholder="Olá! Vim pelo site da King Decants." value="<?= e((string) ($_POST['whatsapp_message'] ?? setting('whatsapp_message', 'Olá! Vim pelo site da King Decants.'))) ?>">
+            <input id="whatsapp_message" name="whatsapp_message" maxlength="300" class="field" placeholder="Olá! Vim pelo site da King Decants e Perfumaria." value="<?= e((string) ($_POST['whatsapp_message'] ?? setting('whatsapp_message', 'Olá! Vim pelo site da King Decants e Perfumaria.'))) ?>">
             <p class="mt-1 text-xs text-ink-500">Na página de um perfume, a mensagem já cita o produto.</p>
         </div>
     </div>

@@ -14,7 +14,7 @@
  */
 $pageTitle = $pageTitle ?? APP_NAME;
 $activeNav = $activeNav ?? '';
-$metaDescription = $metaDescription ?? 'King Decants — decants de perfumes de luxo. Luxo em cada gota.';
+$metaDescription = $metaDescription ?? 'King Decants e Perfumaria — decants de perfumes de luxo. Luxo em cada gota.';
 $user = current_user();
 $cartCount = cart_count();
 

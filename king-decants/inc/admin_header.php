@@ -33,7 +33,7 @@ $adminLinks = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title><?= e($pageTitle) ?> · Admin King Decants</title>
+    <title><?= e($pageTitle) ?> · Admin King Decants e Perfumaria</title>
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">

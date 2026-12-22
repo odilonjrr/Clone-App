@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $cart = cart_items_detailed();
 $user = current_user();
 
-$pageTitle = 'Sacola — King Decants';
+$pageTitle = 'Sacola — King Decants e Perfumaria';
 require __DIR__ . '/inc/header.php';
 ?>
 

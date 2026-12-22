@@ -99,7 +99,7 @@ $addrOld = $addrOld ?? ['label' => 'Casa', 'recipient' => $user['name']];
 $av = fn(string $k) => e($addrOld[$k] ?? '');
 $aerr = fn(string $k) => isset($addrErrors[$k]) ? '<p class="field-error">' . e($addrErrors[$k]) . '</p>' : '';
 
-$pageTitle = $sections[$section][0] . ' — King Decants';
+$pageTitle = $sections[$section][0] . ' — King Decants e Perfumaria';
 require __DIR__ . '/inc/header.php';
 $firstName = explode(' ', trim($user['name']))[0];
 ?>
@@ -292,7 +292,7 @@ $firstName = explode(' ', trim($user['name']))[0];
 <?php elseif ($section === 'pagamentos'): ?>
             <p class="eyebrow">Minha conta</p>
             <h1 class="mt-3 font-serif text-5xl text-white">Formas de pagamento</h1>
-            <p class="mt-4 text-lg text-ink-200">Todos os pagamentos são processados pela <?= e(payment_provider_name()) ?>. Por segurança, a King Decants não armazena dados de cartão.</p>
+            <p class="mt-4 text-lg text-ink-200">Todos os pagamentos são processados pela <?= e(payment_provider_name()) ?>. Por segurança, a King Decants e Perfumaria não armazena dados de cartão.</p>
             <div class="gold-divider my-8"></div>
             <div class="grid gap-5 md:grid-cols-2">
                 <div class="account-card !items-start">

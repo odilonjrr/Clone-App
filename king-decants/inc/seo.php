@@ -26,7 +26,7 @@ function seo_cfg(string $key, string $default = ''): string
     $defaults = [
         'seo_site_name'      => 'King Decants e Perfumaria',
         'seo_specialty'      => 'Decants de Perfumes Importados',
-        'seo_home_title'     => 'King Decants - Decants de Perfumes Importados | Luxo em cada gota',
+        'seo_home_title'     => 'King Decants e Perfumaria - Decants de Perfumes Importados',
         'seo_home_desc'      => 'Decants de perfumes importados de 5 ml e 10 ml, envasados a partir do frasco original. Florais, amadeirados, frescos e noturnos. Envio para todo o Brasil.',
         'seo_clean_urls'     => '1',
         'seo_indexnow'       => '1',
@@ -271,7 +271,7 @@ function seo_head(string $fallbackTitle, string $fallbackDesc): string
     }
     $h .= '    <meta property="og:image" content="' . e($image) . "\">\n";
     $h .= '    <meta name="twitter:card" content="summary_large_image">' . "\n";
-    $h .= '    <link rel="alternate" type="application/rss+xml" title="Blog King Decants" href="' . e(url('feed.php')) . "\">\n";
+    $h .= '    <link rel="alternate" type="application/rss+xml" title="Blog King Decants e Perfumaria" href="' . e(url('feed.php')) . "\">\n";
 
     if (!$noindex) {
         seo_site_schema();

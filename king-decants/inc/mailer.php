@@ -198,7 +198,7 @@ function mail_layout(string $title, string $body, string $preheader = ''): strin
         . $body
         . '</td></tr>'
         . '<tr><td style="border-top:1px solid #2c2b29;padding:18px 32px;font-size:12px;color:#8a867e;line-height:1.6">'
-        . 'King Decants · Luxo em cada gota.<br>Dúvidas? Responda este e-mail.</td></tr>'
+        . 'King Decants e Perfumaria · Luxo em cada gota.<br>Dúvidas? Responda este e-mail.</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 

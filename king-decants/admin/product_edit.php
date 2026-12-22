@@ -556,7 +556,7 @@ require dirname(__DIR__) . '/inc/admin_header.php';
             <div class="mt-3 grid gap-3">
                 <div>
                     <label class="field-label" for="seo_title">Título no Google</label>
-                    <input id="seo_title" name="seo_title" maxlength="70" class="field" placeholder="Automático: Nome – Decant 5 ml e 10 ml | King Decants" value="<?= $v('seo_title') ?>">
+                    <input id="seo_title" name="seo_title" maxlength="70" class="field" placeholder="Automático: Nome – Decant 5 ml e 10 ml | King Decants e Perfumaria" value="<?= $v('seo_title') ?>">
                 </div>
                 <div>
                     <label class="field-label" for="meta_description">Descrição no Google</label>

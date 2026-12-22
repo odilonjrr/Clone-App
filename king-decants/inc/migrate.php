@@ -18,7 +18,7 @@
  * ---------------------------------------------------------------------------
  */
 
-const KD_SCHEMA_VERSION = 11;
+const KD_SCHEMA_VERSION = 12;
 
 function kd_schema_marker(): string
 {
@@ -307,6 +307,30 @@ function kd_ensure_schema(): void
                 $faqIns->execute(['post:' . $ids[$p['slug']], $q, $a, $i]);
             }
         }
+    }
+
+    // v12 — rebranding: "King Decants" -> "King Decants e Perfumaria" nos textos
+    // gravados (coleções, artigos e perguntas). Idempotente: o nome completo
+    // é protegido antes da troca para não virar "e Perfumaria e Perfumaria".
+    $brand = fn(string $col) => "REPLACE(REPLACE(REPLACE({$col}, 'King Decants e Perfumaria', '{{KDP}}'), 'King Decants', 'King Decants e Perfumaria'), '{{KDP}}', 'King Decants e Perfumaria')";
+    $brandCols = [
+        'collections' => ['seo_title', 'meta_description', 'h1', 'intro'],
+        'blog_posts'  => ['title', 'seo_title', 'meta_description', 'takeaways', 'body', 'steps', 'cover_alt'],
+        'faqs'        => ['question', 'answer'],
+    ];
+    foreach ($brandCols as $table => $cols) {
+        $set = implode(', ', array_map(fn($c) => "{$c} = " . $brand($c), $cols));
+        $where = implode(' OR ', array_map(fn($c) => "{$c} LIKE '%King Decants%'", $cols));
+        $pdo->exec("UPDATE {$table} SET {$set} WHERE {$where}");
+    }
+    // Configurações que ainda estão com o texto padrão antigo
+    $oldDefaults = [
+        'seo_home_title' => ['King Decants - Decants de Perfumes Importados | Luxo em cada gota', 'King Decants e Perfumaria - Decants de Perfumes Importados'],
+        'sf_from_name'   => ['Loja King Decants', 'King Decants e Perfumaria'],
+    ];
+    $upSet = $pdo->prepare('UPDATE settings SET setting_value = ? WHERE setting_key = ? AND setting_value = ?');
+    foreach ($oldDefaults as $key => [$old, $new]) {
+        $upSet->execute([$new, $key, $old]);
     }
 
     @file_put_contents($marker, (string) KD_SCHEMA_VERSION, LOCK_EX);

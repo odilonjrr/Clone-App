@@ -31,7 +31,7 @@ $product = $stmt->fetch();
 
 if (!$product) {
     http_response_code(404);
-    $pageTitle = 'Produto não encontrado — King Decants';
+    $pageTitle = 'Produto não encontrado — King Decants e Perfumaria';
     require __DIR__ . '/inc/header.php';
     echo '<section class="mx-auto max-w-xl px-5 py-32 text-center"><p class="eyebrow">404</p><h1 class="mt-4 font-serif text-4xl text-white">Produto não encontrado</h1><a class="btn-gold mt-8" href="' . e(url('index.php')) . '">Voltar à loja</a></section>';
     require __DIR__ . '/inc/footer.php';
@@ -113,7 +113,7 @@ $related = $rel->fetchAll();
 // ------------------------------------------------------------------ SEO
 $kindLabel = $isDecant ? 'Decant' : 'Perfume';
 $sizesLabel = $variants ? implode(' e ', array_map(fn($v) => $v['label'], $variants)) : ($product['volume_ml'] ? (int) $product['volume_ml'] . ' ml' : '');
-$pageTitle = trim((string) ($product['seo_title'] ?? '')) ?: $product['name'] . ' – ' . $kindLabel . ($sizesLabel ? ' ' . $sizesLabel : '') . ' | King Decants';
+$pageTitle = trim((string) ($product['seo_title'] ?? '')) ?: $product['name'] . ' – ' . $kindLabel . ($sizesLabel ? ' ' . $sizesLabel : '') . ' | King Decants e Perfumaria';
 $metaDescription = trim((string) ($product['meta_description'] ?? ''))
     ?: rtrim((string) $product['short_description'], '. ') . '. ' . $kindLabel . ' a partir de ' . money(product_variant_count($productId) ? (float) min(array_column($variants, 'price') ?: [$displayPrice]) : $displayPrice) . ', com envio para todo o Brasil.';
 $productFaqs = faqs_for('product:' . $productId) ?: faqs_for('product');
@@ -192,7 +192,7 @@ require __DIR__ . '/inc/header.php';
         <div class="relative order-1 lg:order-2">
             <div class="product-stage skeleton relative overflow-hidden rounded-2xl border border-white/10">
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,.28),transparent_65%)]"></div>
-                <img id="gallery-main" data-skeleton src="<?= e($gallery[0]) ?>" alt="<?= e($product['name'] . ' — ' . mb_strtolower($kindLabel) . ' de perfume' . ($collectionLabel ? ' ' . mb_strtolower($collectionLabel) : '') . ' | King Decants') ?>"
+                <img id="gallery-main" data-skeleton src="<?= e($gallery[0]) ?>" alt="<?= e($product['name'] . ' — ' . mb_strtolower($kindLabel) . ' de perfume' . ($collectionLabel ? ' ' . mb_strtolower($collectionLabel) : '') . ' | King Decants e Perfumaria') ?>"
                      class="relative aspect-[4/5] w-full object-cover transition-opacity duration-300"
                      onerror="this.onerror=null;this.src='<?= e(url('assets/img/product-placeholder.svg')) ?>'">
             </div>

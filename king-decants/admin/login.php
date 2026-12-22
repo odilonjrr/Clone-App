@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>Login · Admin King Decants</title>
+    <title>Login · Admin King Decants e Perfumaria</title>
     <link rel="icon" href="<?= e(url('assets/img/favicon.svg')) ?>" type="image/svg+xml">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -67,6 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="mb-8 flex flex-col items-center gap-3 text-gold-400">
             <?= icon('crown', 'h-9 w-9') ?>
             <span class="font-serif text-2xl tracking-[0.3em] text-gold-gradient">KING DECANTS</span>
+            <span class="-mt-2 font-serif text-xs tracking-[0.5em] text-gold-400">E PERFUMARIA</span>
             <span class="text-[10px] uppercase tracking-[0.3em] text-ink-500">Painel administrativo</span>
         </div>
         <div class="modal-panel !max-w-none">

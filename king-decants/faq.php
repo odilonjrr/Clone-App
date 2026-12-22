@@ -26,10 +26,10 @@ foreach (collections() as $slug => $c) {
 $groups = array_filter($groups);
 $all = array_merge(...array_values($groups ?: [[]]));
 
-$pageTitle = 'Perguntas frequentes sobre decants de perfume | King Decants';
+$pageTitle = 'Perguntas frequentes sobre decants de perfume | King Decants e Perfumaria';
 seo_page([
     'title' => $pageTitle,
-    'description' => 'Respostas sobre decants de perfume: o que é, se é original, quantos borrifos rende, como conservar, entrega e formas de pagamento na King Decants.',
+    'description' => 'Respostas sobre decants de perfume: o que é, se é original, quantos borrifos rende, como conservar, entrega e formas de pagamento na King Decants e Perfumaria.',
     'canonical' => faq_path(),
     'breadcrumbs' => [['Início', ''], ['Perguntas frequentes', faq_path()]],
 ]);

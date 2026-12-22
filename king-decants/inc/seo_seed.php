@@ -18,7 +18,7 @@ function seo_seed_faqs(): array
         ['home', 'O que é um decant de perfume?',
          'Decant é uma porção de perfume transferida do frasco original para um frasco menor, geralmente com borrifador. Assim você usa a mesma fragrância por vários dias, pagando menos do que pelo frasco inteiro.'],
         ['home', 'O decant é feito a partir do perfume original?',
-         'Sim. Cada decant da King Decants é envasado a partir do frasco original, com lote registrado. A fragrância é a mesma do frasco; muda apenas o tamanho da embalagem.'],
+         'Sim. Cada decant da King Decants e Perfumaria é envasado a partir do frasco original, com lote registrado. A fragrância é a mesma do frasco; muda apenas o tamanho da embalagem.'],
         ['home', 'Quantos borrifos tem um decant de 5 ml e de 10 ml?',
          'Um borrifo libera, em média, cerca de 0,1 ml. Por isso um decant de 5 ml rende aproximadamente 50 borrifos e um de 10 ml, aproximadamente 100. O número exato varia conforme o borrifador.'],
         ['home', 'Vocês entregam para todo o Brasil?',
@@ -41,32 +41,32 @@ function seo_seed_collections(): array
 {
     return [
         'floral' => [
-            'Perfumes Florais em Decant | King Decants',
+            'Perfumes Florais em Decant | King Decants e Perfumaria',
             'Decants de perfumes florais com notas de rosa, jasmim, flor de laranjeira e peônia. Experimente fragrâncias florais em 5 ml e 10 ml antes de comprar o frasco.',
             'Perfumes florais em decant',
             "Os perfumes florais têm como protagonistas as notas de flores, como rosa, jasmim, flor de laranjeira, tuberosa e peônia. São fragrâncias românticas e versáteis, que vão do delicado ao marcante.\n\nEm decant, você experimenta cada floral na pele por vários dias antes de investir no frasco inteiro.",
         ],
         'amadeirado' => [
-            'Perfumes Amadeirados em Decant | King Decants',
+            'Perfumes Amadeirados em Decant | King Decants e Perfumaria',
             'Decants de perfumes amadeirados com notas de sândalo, cedro, vetiver e patchouli. Fragrâncias elegantes e duradouras em 5 ml e 10 ml.',
             'Perfumes amadeirados em decant',
             "Os perfumes amadeirados trazem notas de madeiras como sândalo, cedro, vetiver e patchouli. Costumam ser elegantes, quentes e de boa fixação, ótimos para quem gosta de presença.\n\nEm decant, você descobre qual amadeirado combina com você sem comprar o frasco inteiro.",
         ],
         'fresco' => [
-            'Perfumes Frescos e Cítricos em Decant | King Decants',
+            'Perfumes Frescos e Cítricos em Decant | King Decants e Perfumaria',
             'Decants de perfumes frescos com notas cítricas, aquáticas e aromáticas, como bergamota, limão e lavanda. Ideais para o dia a dia e o calor.',
             'Perfumes frescos e cítricos em decant',
             "Os perfumes frescos reúnem notas cítricas (bergamota, limão, laranja), aquáticas e aromáticas (como lavanda e menta). São leves, limpos e perfeitos para o dia a dia e para os dias quentes.\n\nEm decant, você tem várias opções frescas para alternar durante a semana.",
         ],
         'noturno' => [
-            'Perfumes para a Noite em Decant | King Decants',
+            'Perfumes para a Noite em Decant | King Decants e Perfumaria',
             'Decants de perfumes intensos para a noite, com baunilha, âmbar, especiarias e oud. Fragrâncias marcantes para encontros e eventos.',
             'Perfumes para a noite em decant',
             "Os perfumes noturnos são mais intensos e envolventes, com notas como baunilha, âmbar, especiarias, couro e oud. São escolhas marcantes para encontros, festas e eventos à noite.\n\nEm decant, você testa a intensidade de cada um na pele antes de escolher o seu favorito.",
         ],
         'assinatura' => [
-            'Assinatura King: Seleção de Decants | King Decants',
-            'Assinatura King: a seleção especial de decants da King Decants, com fragrâncias marcantes escolhidas para quem quer ser lembrado.',
+            'Assinatura King: Seleção de Decants | King Decants e Perfumaria',
+            'Assinatura King: a seleção especial de decants da King Decants e Perfumaria, com fragrâncias marcantes escolhidas para quem quer ser lembrado.',
             'Assinatura King: seleção especial de decants',
             "A coleção Assinatura King reúne as fragrâncias que mais representam a nossa marca: perfumes marcantes, sofisticados e feitos para deixar presença.\n\nEm decant, você conhece cada uma delas na pele antes de investir no frasco inteiro.",
         ],
@@ -83,12 +83,12 @@ function seo_seed_posts(): array
         [
             'slug' => 'guia-decants-de-perfume', 'type' => 'pilar', 'parent' => null,
             'title' => 'Guia completo dos decants de perfume',
-            'meta' => 'Entenda o que é um decant de perfume, por que vale a pena, quanto rende cada tamanho e como conservar. Guia completo da King Decants.',
+            'meta' => 'Entenda o que é um decant de perfume, por que vale a pena, quanto rende cada tamanho e como conservar. Guia completo da King Decants e Perfumaria.',
             'takeaways' => "Decant é uma porção de perfume transferida do frasco original para um frasco menor, geralmente com borrifador.\nServe para conhecer uma fragrância por vários dias antes de investir no frasco inteiro.\nUm decant de 5 ml rende cerca de 50 borrifos; um de 10 ml, cerca de 100.\nPara conservar, guarde longe do sol e do calor, com a tampa sempre fechada.",
             'body' => "## O que é um decant\n\nA palavra vem do francês *décanter*, que significa transferir um líquido de um recipiente para outro. No mundo dos perfumes, decant é uma porção da fragrância retirada do frasco original e colocada em um frasco menor, normalmente com borrifador.\n\nA fragrância é a mesma do frasco; o que muda é o tamanho da embalagem e o preço.\n\n## Por que comprar decants\n\n- **Testar na pele por vários dias:** uma borrifada na loja não mostra como o perfume evolui ao longo do dia.\n- **Ter mais variedade gastando menos:** você monta uma coleção com fragrâncias para ocasiões diferentes.\n- **Praticidade:** o frasco pequeno vai na bolsa, na mochila ou na mala de viagem.\n\n## Tamanhos de decant e rendimento\n\n### Quantos borrifos rende cada tamanho\n\nUm borrifo libera, em média, cerca de 0,1 ml. Com essa referência:\n\n- **5 ml:** aproximadamente 50 borrifos.\n- **10 ml:** aproximadamente 100 borrifos.\n\nOs números são aproximados e variam conforme o borrifador. Veja mais em [Quantos borrifos tem um decant de 5 ml?](blog:quantos-borrifos-decant-5ml).\n\n## Como escolher seu primeiro decant\n\nComece pela família olfativa de que você mais gosta. Se ainda não sabe, leia [Famílias olfativas: floral, amadeirado, fresco e noturno](blog:familias-olfativas) e conheça as coleções [Floral](colecao:floral), [Amadeirado](colecao:amadeirado), [Fresco](colecao:fresco) e [Noturno](colecao:noturno).\n\nVale também entender a diferença entre as [concentrações de perfume](blog:concentracoes-de-perfume), que influenciam a intensidade e a duração na pele.\n\n## Como conservar o decant\n\nO perfume é sensível à luz, ao calor e ao ar. Seguindo alguns cuidados simples, ele mantém as características por muito mais tempo.\n\n[[passo-a-passo]]",
             'steps' => "Guarde o decant em local escuro, como uma gaveta ou caixa.\nMantenha longe de fontes de calor: evite o carro, a janela e o banheiro.\nFeche bem a tampa depois de cada uso para reduzir o contato com o ar.\nTransporte em pé, dentro de uma nécessaire, para evitar vazamentos.",
             'faq' => [
-                ['Decant é perfume original?', 'O decant é envasado a partir do frasco original, então a fragrância é a mesma. Na King Decants, cada decant é envasado a partir do frasco original, com lote registrado.'],
+                ['Decant é perfume original?', 'O decant é envasado a partir do frasco original, então a fragrância é a mesma. Na King Decants e Perfumaria, cada decant é envasado a partir do frasco original, com lote registrado.'],
                 ['Vale a pena comprar decant?', 'Vale para quem quer conhecer uma fragrância antes de comprar o frasco inteiro, ter mais variedade gastando menos ou levar o perfume na bolsa e em viagens.'],
             ],
         ],

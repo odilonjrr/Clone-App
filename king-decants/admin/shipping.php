@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $calcErrors['sf_from_document'] = 'CPF (11) ou CNPJ (14 dígitos).';
         }
         if ($in['sf_from_name'] !== '' && !str_contains(trim($in['sf_from_name']), ' ')) {
-            $calcErrors['sf_from_name'] = 'Use nome e sobrenome (ex.: "Loja King Decants").';
+            $calcErrors['sf_from_name'] = 'Use nome e sobrenome (ex.: "King Decants e Perfumaria").';
         }
         if (!$calcErrors && $in['shipping_calc'] === 'superfrete') {
             $tmp = sf_missing([
@@ -314,7 +314,7 @@ require dirname(__DIR__) . '/inc/admin_header.php';
         <h3 class="field-label">4 · Endereço de postagem (remetente da etiqueta)</h3>
         <div class="grid gap-3 sm:grid-cols-6">
             <div class="sm:col-span-2"><label class="field-label" for="ocep">CEP de origem *</label><input id="ocep" name="sf_origin_cep" class="field" data-mask="cep" placeholder="00000-000" value="<?= $v('sf_origin_cep') ?>"><?= $cerr('sf_origin_cep') ?></div>
-            <div class="sm:col-span-4"><label class="field-label" for="fname">Nome do remetente</label><input id="fname" name="sf_from_name" maxlength="50" class="field" value="<?= $v('sf_from_name', 'Loja King Decants') ?>"><?= $cerr('sf_from_name') ?></div>
+            <div class="sm:col-span-4"><label class="field-label" for="fname">Nome do remetente</label><input id="fname" name="sf_from_name" maxlength="50" class="field" value="<?= $v('sf_from_name', 'King Decants e Perfumaria') ?>"><?= $cerr('sf_from_name') ?></div>
             <div class="sm:col-span-3"><label class="field-label" for="fstreet">Rua</label><input id="fstreet" name="sf_from_address" maxlength="50" class="field" value="<?= $v('sf_from_address') ?>"></div>
             <div><label class="field-label" for="fnum">Número</label><input id="fnum" name="sf_from_number" maxlength="10" class="field" value="<?= $v('sf_from_number') ?>"></div>
             <div class="sm:col-span-2"><label class="field-label" for="fcomp">Complemento</label><input id="fcomp" name="sf_from_complement" maxlength="20" class="field" value="<?= $v('sf_from_complement') ?>"></div>

@@ -95,7 +95,7 @@ kd_define('MP_STATEMENT_DESCRIPTOR', 'KINGDECANTS');
 // URL pública SEM barra final. Usada em links absolutos, back_urls e notification_url.
 // Ex.: https://www.kingdecants.com.br  ou  https://meusite.com.br/loja
 kd_define('APP_URL', 'http://localhost:8000');
-kd_define('APP_NAME', 'King Decants');
+kd_define('APP_NAME', 'King Decants e Perfumaria');
 kd_define('APP_ENV', 'development');          // 'production' esconde erros detalhados
 kd_define('APP_TIMEZONE', 'America/Sao_Paulo');
 
@@ -124,7 +124,7 @@ kd_define('SUPERFRETE_API_BASE', '');         // vazio = automático (produção
 // ---------------------------------------------------------------------------
 kd_define('MAIL_DRIVER', 'log');
 kd_define('MAIL_FROM', 'nao-responda@seudominio.com.br');
-kd_define('MAIL_FROM_NAME', 'King Decants');
+kd_define('MAIL_FROM_NAME', 'King Decants e Perfumaria');
 kd_define('SMTP_HOST', 'smtp.seudominio.com.br');
 kd_define('SMTP_PORT', 587);
 kd_define('SMTP_USER', 'COLOQUE_SEU_USUARIO_SMTP');

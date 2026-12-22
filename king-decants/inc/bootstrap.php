@@ -49,9 +49,9 @@ register_shutdown_function(function (): void {
         http_response_code(500);
         header('Content-Type: text/html; charset=utf-8');
     }
-    echo '<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erro — King Decants</title>'
+    echo '<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erro — King Decants e Perfumaria</title>'
         . '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070707;color:#ece9e3;font-family:Arial,sans-serif;padding:24px">'
-        . '<div style="max-width:640px;text-align:center"><p style="color:#d4af37;letter-spacing:4px;font-size:12px">KING DECANTS</p>'
+        . '<div style="max-width:640px;text-align:center"><p style="color:#d4af37;letter-spacing:4px;font-size:12px">KING DECANTS E PERFUMARIA</p>'
         . '<h1 style="font-family:Georgia,serif;font-weight:400">Site em manutenção</h1>' . $hint
         . '<p style="color:#8f8b83;font-size:13px">Detalhes em storage/logs/php-errors.log.</p></div></body></html>';
 });
@@ -104,9 +104,9 @@ set_exception_handler(function (Throwable $e): void {
     $detail = APP_ENV !== 'production'
         ? '<pre style="white-space:pre-wrap;text-align:left;color:#fca5a5;font-size:12px;margin-top:24px">' . htmlspecialchars((string) $e) . '</pre>'
         : '<p style="color:#8f8b83;font-size:13px">O erro foi registrado em storage/logs/php-errors.log.</p>';
-    echo '<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erro — King Decants</title>'
+    echo '<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Erro — King Decants e Perfumaria</title>'
         . '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070707;color:#ece9e3;font-family:Arial,sans-serif;padding:24px">'
-        . '<div style="max-width:640px;text-align:center"><p style="color:#d4af37;letter-spacing:4px;font-size:12px">KING DECANTS</p>'
+        . '<div style="max-width:640px;text-align:center"><p style="color:#d4af37;letter-spacing:4px;font-size:12px">KING DECANTS E PERFUMARIA</p>'
         . '<h1 style="font-family:Georgia,serif;font-weight:400">Algo não saiu como esperado</h1>'
         . '<p style="color:#b8b4ab">Tente novamente em instantes.</p>' . $detail . '</div></body></html>';
 });

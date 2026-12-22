@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$errors) {
             login_user($userId); // regenera sessão + migra carrinho
-            flash('success', 'Conta criada! Bem-vindo(a) à King Decants.');
+            flash('success', 'Conta criada! Bem-vindo(a) à King Decants e Perfumaria.');
             redirect($redirectTo);
         }
     }
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $err = fn(string $k) => isset($errors[$k]) ? '<p class="field-error">' . e($errors[$k]) . '</p>' : '';
 $inv = fn(string $k) => isset($errors[$k]) ? ' is-invalid' : '';
 
-$pageTitle = 'Criar conta — King Decants';
+$pageTitle = 'Criar conta — King Decants e Perfumaria';
 require dirname(__DIR__) . '/inc/header.php';
 ?>
 <section class="mx-auto max-w-lg px-5 py-16">

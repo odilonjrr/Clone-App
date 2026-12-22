@@ -47,7 +47,7 @@ function sf_settings(): array
         'extra_days'  => (int) $g('sf_extra_days', '0'),      // dias de preparo somados ao prazo
         'insurance'   => $g('sf_insurance', '0') === '1',     // declarar valor dos produtos
         'sender'      => [
-            'name'       => $g('sf_from_name', 'Loja King Decants'),
+            'name'       => $g('sf_from_name', 'King Decants e Perfumaria'),
             'address'    => $g('sf_from_address'),
             'number'     => $g('sf_from_number'),
             'complement' => $g('sf_from_complement'),

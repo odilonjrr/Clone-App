@@ -34,7 +34,7 @@ if (!$order) {
     if (($_GET['format'] ?? '') === 'json') {
         json_response(['ok' => false], 404);
     }
-    $pageTitle = 'Pedido não encontrado — King Decants';
+    $pageTitle = 'Pedido não encontrado — King Decants e Perfumaria';
     require __DIR__ . '/inc/header.php';
     echo '<section class="mx-auto max-w-xl px-5 py-32 text-center"><p class="eyebrow">Pedido</p><h1 class="mt-4 font-serif text-4xl text-white">Pedido não encontrado</h1><p class="mt-3 text-ink-400">Confira o link recebido por e-mail.</p><a class="btn-gold mt-8" href="' . e(url('index.php')) . '">Voltar à loja</a></section>';
     require __DIR__ . '/inc/footer.php';
@@ -115,7 +115,7 @@ if ($order['status'] === 'pending' && $returnResult === 'failure') {
 }
 
 $selfUrl = url('callback.php?order=' . $order['id'] . '&token=' . $order['access_token']);
-$pageTitle = 'Pedido #' . $order['id'] . ' — King Decants';
+$pageTitle = 'Pedido #' . $order['id'] . ' — King Decants e Perfumaria';
 require __DIR__ . '/inc/header.php';
 ?>
 
