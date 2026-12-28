@@ -44,6 +44,7 @@ Loja de decants de perfumes com estética de perfumaria de luxo (preto, dourado,
 king-decants/
 ├── index.php               Homepage: banner, coleções, vitrine "Mais vendidos", Descobrir, A marca
 ├── product.php             Detalhe do produto (?slug=...)
+├── catalogo.php            Catálogo para link na bio (/catalogo): grife, gênero, família e quando usar vêm de Admin -> Produtos
 ├── cart.php                Sacola (GET) + ações add/update/remove/clear (POST, JSON p/ AJAX)
 ├── checkout.php            Escolha conta/convidado, formulário, validações e criação do pagamento MP
 ├── callback.php            Retorno do Checkout Pro + página do pedido + QR code PIX + polling

@@ -21,6 +21,7 @@ if ($posts) {
             $p['cover_image'] ? product_image_src($p['cover_image']) : null];
     }
 }
+$items[] = ['catalogo.php', null, null];
 foreach (collections() as $slug => $c) {
     $items[] = [collection_path($slug), null, null];
 }

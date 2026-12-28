@@ -1,0 +1,98 @@
+/* King Decants — catálogo (catalogo.php). Preto e dourado; pensado primeiro para o celular. */
+:root { --bg: #070707; --text: #ece9e3; --soft: #b8b4ab; --gold: #d4af37; --gold-light: #f1dfa6; --line: rgba(212,175,55,.3); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font: 300 13px/1.5 Inter, system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, .num { font-family: "Cormorant Garamond", Georgia, serif; }
+h4 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.catalog { max-width: 640px; margin: 0 auto; padding: 0 16px 96px; }
+.logo { width: min(280px, 70%); height: auto; display: block; margin: 0 auto; }
+
+.cover, section { text-align: center; padding-top: 48px; }
+.cover-art { width: 100%; height: auto; display: block; margin: 24px 0; }
+.cover h1 { font-size: 30px; font-weight: 400; line-height: 1.15; }
+.cover h1 em { color: var(--gold-light); }
+.lead { margin-top: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--soft); }
+.cover h2 { margin: 36px 0 16px; font-size: 22px; text-transform: uppercase; letter-spacing: .04em; }
+.reasons { list-style: none; display: grid; gap: 14px; text-align: left; }
+.reasons li { border-left: 2px solid var(--gold); padding-left: 12px; }
+.reasons b { display: block; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+.reasons span { color: var(--soft); }
+.disclaimer { margin-top: 24px; font-size: 11px; color: var(--soft); }
+.index { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+.index a { border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 12px; }
+.empty { text-align: center; padding: 48px 0; color: var(--soft); }
+
+.title { margin-top: 20px; font-size: 34px; font-weight: 600; text-transform: uppercase; line-height: 1.1; }
+.gender { display: flex; align-items: center; justify-content: center; gap: 12px; letter-spacing: .4em; text-transform: uppercase; color: var(--soft); margin-top: 4px; }
+.gender::before, .gender::after { content: ""; width: 48px; height: 1px; background: var(--line); }
+
+.photo { display: block; }
+.photo img { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+.num { font-size: 18px; font-weight: 700; color: var(--gold); line-height: 1.1; }
+h3 { font-size: 18px; font-weight: 700; text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; }
+.brand { font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: var(--soft); }
+.original { font-size: 11px; color: var(--gold-light); }
+.family { display: inline-block; margin: 6px 0; padding: 3px 12px; border-radius: 99px; background: rgba(212,175,55,.14); color: var(--gold-light); font: italic 500 14px "Cormorant Garamond", Georgia, serif; }
+.desc { color: var(--soft); font-size: 12px; }
+.notes, .wear { margin-top: 12px; }
+.notes b { font-weight: 600; }
+.wear p { display: flex; justify-content: center; gap: 12px; }
+.wear i { width: 1px; background: var(--line); }
+
+.prices { display: grid; gap: 6px; }
+.price { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; white-space: nowrap; }
+.price:hover { border-color: var(--gold); }
+.price strong { font: 700 17px "Cormorant Garamond", Georgia, serif; color: var(--gold-light); }
+.price.is-out { opacity: .45; }
+
+/* 4 ou mais: lista */
+.list { margin-top: 24px; text-align: left; }
+.list article { display: grid; grid-template-columns: 76px 1fr auto; grid-template-areas: "photo info info" "photo family prices"; column-gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.list .photo { grid-area: photo; height: 96px; }
+.list .info { grid-area: info; }
+.list .family { grid-area: family; justify-self: start; }
+.list .prices { grid-area: prices; min-width: 130px; margin-top: 8px; }
+
+/* 2 ou 3: colunas */
+.columns { display: grid; margin-top: 24px; }
+.columns-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.columns article { display: flex; flex-direction: column; align-items: center; padding: 0 8px; }
+.columns article + article { border-left: 1px solid var(--line); }
+.columns .photo { width: 100%; height: 190px; margin: 8px 0; }
+.columns .prices { width: 100%; margin-top: auto; padding-top: 12px; }
+.columns-3 .price { flex-direction: column; align-items: center; gap: 0; border-radius: 10px; }
+
+/* 1: destaque */
+.feature { margin-top: 24px; }
+.feature-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; text-align: left; }
+.feature .photo { min-height: 260px; }
+.feature-info { border-left: 1px solid var(--line); padding-left: 16px; }
+.feature h3 { font-size: 24px; }
+.feature .wear p { justify-content: flex-start; }
+.feature .desc { margin-top: 10px; }
+.feature .prices { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 16px; }
+
+footer { text-align: center; padding-top: 56px; }
+footer p { margin-top: 16px; }
+footer a { text-decoration: underline; color: var(--gold); }
+.whatsapp { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; background: linear-gradient(135deg, #f1dfa6, #d4af37 45%, #b8952a); color: #000; font-weight: 600; border-radius: 99px; padding: 13px 26px; box-shadow: 0 10px 30px -10px rgba(212,175,55,.7); }
+
+.columns-3 article { padding: 0 6px; min-width: 0; }
+.columns-3 h3 { font-size: 15px; }
+.columns-3 .notes, .columns-3 .wear { font-size: 11px; }
+.columns-3 h4 { font-size: 9px; letter-spacing: .08em; }
+.columns-3 .family { font-size: 12px; padding: 3px 8px; }
+
+@media (max-width: 359px) {
+    .columns-3 { grid-template-columns: 1fr; }
+    .columns-3 article { padding: 20px 0; }
+    .columns-3 article + article { border-left: 0; border-top: 1px solid var(--line); }
+    .feature-grid { grid-template-columns: 1fr; }
+    .feature-info { border-left: 0; padding-left: 0; }
+    .list article { grid-template-columns: 60px minmax(0, 1fr) auto; column-gap: 8px; }
+    .list .prices { min-width: 112px; }
+    .list .family { font-size: 12px; padding: 3px 8px; }
+}

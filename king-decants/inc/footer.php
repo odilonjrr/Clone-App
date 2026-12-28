@@ -46,6 +46,7 @@ $ftWa = function_exists('whatsapp_link') ? whatsapp_link() : null;
                     <li><a class="hover:text-white" href="<?= e(url(collection_path($slug))) ?>"><?= e($c['label']) ?></a></li>
                 <?php endforeach; ?>
                 <li><a class="hover:text-white" href="<?= e(url('index.php#mais-vendidos')) ?>">Mais vendidos</a></li>
+                <li><a class="hover:text-white" href="<?= e(url('catalogo.php')) ?>">Catálogo</a></li>
             </ul>
         </nav>
         <nav aria-label="Conteúdo">

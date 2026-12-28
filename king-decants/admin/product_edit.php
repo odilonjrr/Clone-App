@@ -42,6 +42,7 @@ $old = $product ?: [
     'name' => '', 'sku' => '', 'slug' => '', 'tagline' => '', 'short_description' => '', 'description' => '',
     'collection' => 'assinatura', 'price' => '', 'stock' => '0', 'volume_ml' => '', 'sort_order' => '0',
     'is_active' => 1, 'image_url' => '', 'concentration' => '',
+    'gender' => '', 'brand' => '', 'scent_family' => '', 'wear' => '',
     'notes_top' => '', 'notes_heart' => '', 'notes_base' => '',
     'notes_top_image' => '', 'notes_heart_image' => '', 'notes_base_image' => '',
 ];
@@ -115,6 +116,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'meta_description'  => clean_string($_POST['meta_description'] ?? '', 170),
         'image_url'         => $product['image_url'] ?? '',
         'concentration'     => clean_string($_POST['concentration'] ?? '', 60),
+        'gender'            => in_array($_POST['gender'] ?? '', ['feminino', 'masculino', 'unissex'], true) ? $_POST['gender'] : '',
+        'brand'             => clean_string($_POST['brand'] ?? '', 80),
+        'scent_family'      => clean_string($_POST['scent_family'] ?? '', 60),
+        'wear'              => in_array($_POST['wear'] ?? '', ['dia', 'noite', 'ambos'], true) ? $_POST['wear'] : '',
         'notes_top'         => clean_string($_POST['notes_top'] ?? '', 255),
         'notes_heart'       => clean_string($_POST['notes_heart'] ?? '', 255),
         'notes_base'        => clean_string($_POST['notes_base'] ?? '', 255),
@@ -352,6 +357,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Tipo: decant (envasado) ou perfume inteiro original
         db()->prepare('UPDATE products SET is_decant = ? WHERE id = ?')->execute([$old['is_decant'], $id]);
 
+        // Catálogo (catalogo.php)
+        db()->prepare('UPDATE products SET gender = ?, brand = ?, scent_family = ?, wear = ? WHERE id = ?')
+            ->execute([$old['gender'] ?: null, $old['brand'] ?: null, $old['scent_family'] ?: null, $old['wear'] ?: null, $id]);
+
         // SEO: título e descrição no Google (em branco = automáticos)
         db()->prepare('UPDATE products SET seo_title = ?, meta_description = ? WHERE id = ?')
             ->execute([$old['seo_title'] ?: null, $old['meta_description'] ?: null, $id]);
@@ -490,6 +499,30 @@ require dirname(__DIR__) . '/inc/admin_header.php';
                 <datalist id="concentrations">
                     <option value="Eau de Cologne"><option value="Eau de Toilette"><option value="Eau de Parfum"><option value="Parfum"><option value="Extrait de Parfum">
                 </datalist>
+            </div>
+            <div>
+                <label class="field-label" for="brand">Grife <span class="normal-case tracking-normal text-ink-500">(catálogo)</span></label>
+                <input id="brand" name="brand" maxlength="80" class="field" placeholder="Ex.: Dior" value="<?= $v('brand') ?>">
+            </div>
+            <div>
+                <label class="field-label" for="gender">Gênero <span class="normal-case tracking-normal text-ink-500">(catálogo)</span></label>
+                <select id="gender" name="gender" class="field">
+                    <?php foreach (['' => 'Não informado', 'feminino' => 'Feminino', 'masculino' => 'Masculino', 'unissex' => 'Unissex'] as $k => $label): ?>
+                        <option value="<?= $k ?>" <?= (string) ($old['gender'] ?? '') === $k ? 'selected' : '' ?>><?= $label ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div>
+                <label class="field-label" for="scent_family">Família olfativa <span class="normal-case tracking-normal text-ink-500">(catálogo)</span></label>
+                <input id="scent_family" name="scent_family" maxlength="60" class="field" placeholder="Ex.: Fresco Aromático" value="<?= $v('scent_family') ?>">
+            </div>
+            <div>
+                <label class="field-label" for="wear">Quando usar <span class="normal-case tracking-normal text-ink-500">(catálogo)</span></label>
+                <select id="wear" name="wear" class="field">
+                    <?php foreach (['' => 'Não informado', 'dia' => 'Dia', 'noite' => 'Noite', 'ambos' => 'Dia e noite'] as $k => $label): ?>
+                        <option value="<?= $k ?>" <?= (string) ($old['wear'] ?? '') === $k ? 'selected' : '' ?>><?= $label ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
             <div class="sm:col-span-2">
                 <label class="field-label" for="short_description">Descrição curta * <span class="normal-case tracking-normal text-ink-500">(aparece no card)</span></label>

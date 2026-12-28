@@ -18,7 +18,7 @@
  * ---------------------------------------------------------------------------
  */
 
-const KD_SCHEMA_VERSION = 12;
+const KD_SCHEMA_VERSION = 13;
 
 function kd_schema_marker(): string
 {
@@ -331,6 +331,13 @@ function kd_ensure_schema(): void
     $upSet = $pdo->prepare('UPDATE settings SET setting_value = ? WHERE setting_key = ? AND setting_value = ?');
     foreach ($oldDefaults as $key => [$old, $new]) {
         $upSet->execute([$new, $key, $old]);
+    }
+
+    // ---------------- Versão 13: campos do catálogo (migrations/003_catalogo.sql)
+    foreach (['gender' => 'VARCHAR(10)', 'brand' => 'VARCHAR(80)', 'scent_family' => 'VARCHAR(60)', 'wear' => 'VARCHAR(10)'] as $col => $def) {
+        if (!$hasColumn('products', $col)) {
+            $pdo->exec("ALTER TABLE products ADD COLUMN {$col} {$def} NULL");
+        }
     }
 
     @file_put_contents($marker, (string) KD_SCHEMA_VERSION, LOCK_EX);

@@ -27,6 +27,7 @@ DirectoryIndex index.php
     RewriteRule ^blog/?$ blog.php [L,QSA]
     RewriteRule ^blog/([a-z0-9-]+)/?$ post.php?slug=$1 [L,QSA]
     RewriteRule ^perguntas-frequentes/?$ faq.php [L,QSA]
+    RewriteRule ^catalogo/?$ catalogo.php [L,QSA]
 
     # --- Arquivos para robôs e IAs (gerados pelo PHP) ---
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
